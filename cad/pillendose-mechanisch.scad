@@ -72,6 +72,7 @@ KO_DISP_X = 50;    // Display-Fenster (rechts neben der Glas-Nische)
 KO_ENC_X  = 85;    // Drehgeber
 KO_GAP    = 0.5;   // Trennfuge rund um die Ausbrechteile
 KO_TAB    = 1.6;   // Breite der Haltestege (mit Seitenschneider/Cutter durchtrennen)
+KO_OPEN   = false; // true = Fenster ausgebrochen (nur für Bilder der Anleitung)
 
 function P(r, a)  = [r*cos(a), r*sin(a)];
 function mid(a, b) = (a + b) / 2;
@@ -180,6 +181,8 @@ module plate_r() {
             translate([WIN_X[0] + 0.6, POST_Y[0], PL_TOP - EPS]) cube([WIN_X[1] - WIN_X[0] - 1.2, POST_Y[1] - POST_Y[0], -PL_TOP - 1.5]);
         }
         for (s = SCREWS) translate(s) translate([0,0,PL_TOP - PL_T - 1]) cylinder(d = 2.6, h = 20);
+        // Fenster in der äußeren Schiene: Magnet lässt sich bei eingebauter Taste einkleben
+        translate([SL_X[1] - 1, MAG_Y - 4.5, PL_TOP]) cube([3.3, 9, 20]);
     }
     // Führungskanal für den Rastbolzen (radial), Federanschlag außen, Brücke oben hält den Bolzen
     rotate(DET_A) translate([0, 0, PL_TOP - EPS]) {
@@ -313,14 +316,16 @@ module m_base() {
 
 // Ausbrechteil: Fuge rundum, an 4 Stegen gehalten
 module ko_rect(w, h) {
-    difference() {
+    if (KO_OPEN) square([w + 2*KO_GAP, h + 2*KO_GAP], center = true);
+    else difference() {
         square([w + 2*KO_GAP, h + 2*KO_GAP], center = true);
         square([w, h], center = true);
         for (r = [0, 90]) rotate(r) square([KO_TAB, max(w, h) + 4], center = true);
     }
 }
 module ko_round(d) {
-    difference() {
+    if (KO_OPEN) circle(d = d + 2*KO_GAP, $fn = 48);
+    else difference() {
         circle(d = d + 2*KO_GAP, $fn = 48);
         circle(d = d, $fn = 48);
         for (r = [0, 90]) rotate(r) square([KO_TAB, d + 4], center = true);
@@ -332,7 +337,8 @@ module knockouts() {
     translate([KO_ENC_X,  -W/2 - 1, UI_Z]) rotate([-90,0,0]) linear_extrude(WALL + 2) ko_round(7.5);
     // hinten: USB-C-Langloch wie v0.6
     translate([0, W/2 - WALL - 1, 19]) rotate([-90,0,0]) linear_extrude(WALL + 2)
-        difference() {
+        if (KO_OPEN) offset(2 + KO_GAP) square([10, 14], center = true);
+        else difference() {
             offset(2 + KO_GAP) square([10, 14], center = true);
             offset(2) square([10, 14], center = true);
             for (r = [0, 90]) rotate(r) square([KO_TAB, 30], center = true);
@@ -384,4 +390,5 @@ else if (MPART == "assembly")  m_assembly(0);
 else if (MPART == "exploded")  m_assembly(40);
 else if (MPART == "mechanism") mechanism(0);
 else if (MPART == "pressed")   mechanism(STROKE);
+else if (MPART == "unit")      { translate([0,0,Z0]) m_deck(); mechanism(0); }   // Bodenplatte + Schaltwerk (Anleitung)
 else if (MPART == "pressed_all") m_assembly(0, STROKE);

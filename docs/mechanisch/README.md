@@ -93,18 +93,24 @@ Wie die erste Version, aber **ohne Motor**: Display, Drehknopf, Uhr und Summer. 
 Magneten in der Taste. Bis 60 min vor der Zeit gedrückt zählt als diese Einnahme; zu einer anderen Zeit gedrückt
 gibt einen Doppelton und „Ausser Plan!“. Das Gehäuse muss **nicht neu gedruckt** werden: Display-, Drehknopf- und
 USB-Fenster sind als **Ausbrechteile** vorgesehen (Stege mit dem Seitenschneider durchtrennen), Magnettasche in der
-Taste und Ablage für das Reed-Modul auf dem Träger sind schon da.
+Taste und Ablage für das Reed-Modul auf dem Träger sind schon da. Die äußere Führungsschiene des Trägers hat ein
+Fenster, durch das der Magnet bei eingebauter Taste eingeklebt wird (Träger vor dem 07.12.2026 gedruckt: Magnet vor
+dem Zusammenbau in die Taste kleben oder den Träger neu drucken).
+
+**Einbauanleitung mit Bildern:** [anleitung-erinnerung/index.html](anleitung-erinnerung/index.html)
+bzw. [PDF](anleitung-erinnerung/Pillendose-M1-Nachruestsatz-Anleitung.pdf). Dupont-Kabel **30 cm** nehmen, 20 cm reichen
+von der Vorderwand und vom Schaltwerk nicht bis zum Shield an der Rückwand.
 
 | Teil | ca. Preis |
 |---|---|
-| Arduino Nano (USB-C, Stifte gelötet) + Nano I/O-Shield | 4,50 € |
+| Arduino Nano (USB-C oder Mini-USB, Stifte gelötet) + Nano I/O-Shield | 4,50 € |
 | DS3231 Uhrmodul mit Knopfzelle | 1,50 € |
 | 0,96" OLED SSD1306 I2C (Stifte gelötet) | 2,00 € |
 | KY-040 Drehgeber mit Knopf | 0,80 € |
 | KY-006 Passiv-Summer | 0,30 € |
 | KY-021 Reed-Modul + Neodym-Magnet 6 × 2 mm | 0,40 € |
-| Dupont-Kabel Buchse-Buchse | 0,80 € |
-| **Summe** | **≈ 10,30 €** + USB-C-Netzteil |
+| Dupont-Kabel Buchse-Buchse 30 cm (18 Stück) | 0,80 € |
+| **Summe** | **≈ 10,30 €** + USB-Netzteil und Kabel passend zum Nano |
 
 Steckplan wie v0.6 (OLED A0/A1, Uhr A4/A5, Drehgeber D2/D3/D4, Summer D6), **Reed-Modul an D5** (S/V/G).
 Firmware: `firmware/pillendose-m1-erinnerung/` (RTClib, U8g2), kompiliert für den Nano: 21 KB Flash, 1 KB RAM.
