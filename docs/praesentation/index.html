@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pillendose Produktpräsentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1c20;--soft:#5d5d66;--line:#dcdce1;--acc:#ff6a1a;--accsoft:#fff0e6}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 Archivo,Arial,sans-serif;background:#fff}
+@page{size:A4;margin:0}
+.page{width:210mm;height:297mm;padding:14mm 15mm 12mm;display:flex;flex-direction:column;gap:6.5mm;break-after:page;overflow:hidden}
+.page:last-child{break-after:auto}
+h1{font-weight:900;font-size:56px;line-height:.95;letter-spacing:-.035em;margin:0}
+h2{font-weight:900;font-size:26px;letter-spacing:-.02em;margin:0 0 4mm;line-height:1.05}
+.lead{font-size:18px;line-height:1.3;margin:4mm 0 0;max-width:30ch}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:8mm;align-items:center}
+.hero img{width:100%;max-height:78mm;object-fit:contain}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;margin-bottom:5mm}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:4px solid var(--ink);border-bottom:1px solid var(--line)}
+.f{padding:4mm 3mm 4mm 0}
+.f b{display:block;font-weight:900;font-size:34px;line-height:1;letter-spacing:-.03em}
+.f span{font-size:13px;color:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.st{border-top:3px solid var(--acc);padding-top:3mm}
+.st i{font-style:normal;font-weight:900;font-size:28px;color:var(--acc)}
+.st p{margin:1mm 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9mm;align-items:start}
+ul{margin:0;padding-left:18px}li{margin:1.6mm 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:2.2mm 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.box{background:var(--accsoft);border-radius:10px;padding:5mm}
+.box h3{margin:0 0 2mm;font-size:16px}
+.small{font-size:12px;color:var(--soft)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6mm;align-items:center}
+.imgs img{width:100%;max-height:72mm;object-fit:contain}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:3mm}
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="hero">
+    <div>
+      <span class="tag">Prototyp v0.6</span>
+      <h1>Pillendose</h1>
+      <p class="lead">Einmal befüllen, vier Wochen Ruhe. Zur eingestellten Zeit fallen alle Tabletten einer Einnahme in ein Schnapsglas.</p>
+    </div>
+    <img src="done.png" alt="Pillendose mit Schnapsglas in der Ausgabe-Nische">
+  </div>
+
+  <div class="facts">
+    <div class="f"><b>28</b><span>Fächer pro Füllung</span></div>
+    <div class="f"><b>1–4×</b><span>Einnahmen pro Tag</span></div>
+    <div class="f"><b>35 cm³</b><span>pro Fach, auch für Kapseln Gr. 00</span></div>
+    <div class="f"><b>≈ 13 €</b><span>Elektronik, Module aus China</span></div>
+  </div>
+
+  <div>
+    <h2>So funktioniert es</h2>
+    <div class="how">
+      <div class="st"><i>1</i><p><b>Befüllen.</b> Deckel ab, Fächer 1 bis 28 nach dem Füllplan auf dem Display füllen.</p></div>
+      <div class="st"><i>2</i><p><b>Ausgeben.</b> Zur eingestellten Zeit dreht der Motor das Karussell um ein Fach weiter. Die Tabletten fallen über einen Trichter ins Glas.</p></div>
+      <div class="st"><i>3</i><p><b>Erinnern.</b> Ein Summer piept, bis die Einnahme mit dem Drehknopf bestätigt wird.</p></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2>Was es besonders macht</h2>
+      <ul>
+        <li><b>Keine App, kein WLAN.</b> Alles wird am Gerät mit einem Drehknopf eingestellt.</li>
+        <li><b>Alle Tabletten auf einmal.</b> Die Ausgabe erfolgt in ein austauschbares 2-cl- oder 4-cl-Glas.</li>
+        <li><b>Nichts fällt herunter.</b> Ohne Glas fängt eine Schale mit Rand die Tabletten auf.</li>
+        <li><b>Stromausfall-sicher.</b> Die Uhr läuft mit Knopfzelle weiter, und der Fachzähler bleibt gespeichert.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Selbst gebaut</h2>
+      <ul>
+        <li><b>4 Druckteile</b>, alle auf dem Bambu Lab A1 druckbar, ohne Stützen</li>
+        <li><b>Kein Löten.</b> Module werden nur gesteckt.</li>
+        <li><b>Ca. 30 Minuten</b> Montage mit Bildanleitung</li>
+        <li><b>6 Schrauben</b>, ein Schraubendreher</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>Pillendose · Produktpräsentation</span><span>Seite 1 / 2</span></div>
+</section>
+
+<section class="page">
+  <div class="imgs">
+    <img src="karussell.png" alt="Karussell mit 28 nummerierten Fächern">
+    <img src="s13.png" alt="Schnapsglas wird in die Nische gestellt">
+  </div>
+
+  <div class="two">
+    <div>
+      <h2>Technische Daten</h2>
+      <table>
+        <tr><td>Außenmaß</td><td>240 × 240 × 165 mm</td></tr>
+        <tr><td>Fächer</td><td>28 + Startfach</td></tr>
+        <tr><td>Fachgröße</td><td>54 × 10–22 × 40 mm</td></tr>
+        <tr><td>Reichweite</td><td>28 / 14 / 9 / 7 Tage</td></tr>
+        <tr><td>Gläser</td><td>bis Ø 56 × 72 mm</td></tr>
+        <tr><td>Strom</td><td>USB-C, 5 V</td></tr>
+        <tr><td>Bedienung</td><td>OLED + Drehknopf</td></tr>
+        <tr><td>Signal</td><td>Summer bis zur Bestätigung</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Kosten pro Gerät</h2>
+      <table>
+        <tr><td>Elektronik (Nano, Shield, Motor, Uhr, Display, Knopf, Sensor, Summer, Kabel)</td><td>≈ 12,80 €</td></tr>
+        <tr><td>PETG, ca. 600 g</td><td>≈ 12 €</td></tr>
+        <tr><td>Schrauben, Magnet</td><td>≈ 0,30 €</td></tr>
+        <tr><td><b>Material gesamt</b></td><td><b>≈ 25 €</b></td></tr>
+      </table>
+      <p class="small">Richtpreise AliExpress / Filament, Stand Dezember 2026, ohne Versand und Netzteil.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>Vor dem Verkauf auf Etsy zu klären</h3>
+    <p style="margin:0">Als fertiges Gerät brauchst du eine WEEE-Registrierung, eine CE-Kennzeichnung und eine GPSR-Dokumentation. Neutral als Tabletten- und Nahrungsergänzungs-Spender bewerben, ohne medizinische Versprechen. Am einfachsten ist der Einstieg mit einem Bausatz aus Druckteilen und Anleitung.</p>
+  </div>
+
+  <div>
+    <h2>Nächste Schritte</h2>
+    <ul>
+      <li>Elektronik bestellen, Probedruck von Karussell, Bodenplatte und Trichter</li>
+      <li>Testen mit echten Tabletten: Fall ins Glas, Laufruhe des Karussells, Firmware auf der Hardware</li>
+      <li>Modell in Fusion 360 übertragen, Halter für die Module ergänzen</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span>Pillendose · Produktpräsentation</span><span>Seite 2 / 2</span></div>
+</section>
+</body>
+</html>
