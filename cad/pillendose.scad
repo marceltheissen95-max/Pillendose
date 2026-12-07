@@ -50,6 +50,11 @@ CUP_H    = 30;
 UI_X     = 55;    // Abstand Display/Drehknopf von der Mitte
 
 $fn = 64;
+
+// Zieldrucker Bambu Lab A1: Bauraum 256 x 256 x 256 mm (5 mm Rand zur Sicherheit)
+BED = 256 - 10;
+assert(W <= BED, str("Gehäuse ", W, " mm passt nicht auf das A1-Druckbett"));
+assert(2*R_FLANGE <= BED, "Karussell zu groß für das A1-Druckbett");
 EPS = 0.01;
 SECT = 360 / N;
 FRONT = -90;          // Auswurf vorne (-Y)

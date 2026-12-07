@@ -105,7 +105,13 @@ Fertige STL: [`cad/stl/`](cad/stl/).
 | `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 134 cm³ |
 | `cup` Schublade | PETG | | 17 cm³ |
 
-Bei 15–20 % Füllung ca. 300–350 g Filament. Bauraum ≥ 195 × 195 mm (Bambu A1/P1/X1, Prusa MK4, Ender 3 passen; A1 mini nicht).
+Bei 15–20 % Füllung ca. 300–350 g Filament.
+
+**Zieldrucker Bambu Lab A1** (256 × 256 × 256 mm): Das größte Teil ist 190 × 190 × 70 mm, alle Teile passen einzeln
+mit reichlich Rand. Das SCAD-Modell bricht mit einer Fehlermeldung ab, falls Parameteränderungen das A1-Bett überschreiten.
+Empfehlung für Bambu Studio: Profil „Bambu PETG HF“ auf der texturierten PEI-Platte, 0,4-mm-Düse, 0,20 mm Schichthöhe,
+3 Wände, 15 % Gyroid. Den Deckel in transparentem PETG mit 100 % Füllung drucken, das gibt die klarste Optik.
+Der A1 mini (180 mm) ist zu klein.
 
 ## Zusammenbau (ca. 20 Minuten)
 
