@@ -1,14 +1,16 @@
 /*
-  Pillendose v0.3 – Firmware-Entwurf
+  Pillendose v0.4 – Firmware-Entwurf (lötfreier Aufbau)
   ---------------------------------------------------------------
   Hardware (alles Standard-Module, z. B. AliExpress):
-    Arduino Nano (ATmega328P, USB-C)     – Steuerung + Stromversorgung 5 V
+    Arduino Nano (ATmega328P, USB-C, Stiftleisten bereits gelötet)
+    Nano I/O-Shield (Steckplatine, jeder Pin mit 5V/GND daneben)
     28BYJ-48 + ULN2003-Treiber           – dreht das Karussell
     DS3231 RTC-Modul (mit Knopfzelle)    – Uhrzeit, läuft auch ohne Strom weiter
     0,96" OLED SSD1306 I2C (128x64)      – Anzeige
     KY-040 Drehgeber mit Taster          – einzige Bedienung
-    A3144 Hallsensor + 6x2 mm Magnet     – Nullposition (Blindfach)
-    Passiver Piezo-Summer (Signal bis zur Bestätigung)
+    KY-003 Hallsensor-Modul + 6x2 mm Magnet – Nullposition (Blindfach)
+    KY-006 Passiv-Summer-Modul (Signal bis zur Bestätigung)
+  Alles nur gesteckt (Dupont-Kabel Buchse-Buchse), kein Löten.
 
   Keine App, kein WLAN, kein Bluetooth: alle Einstellungen am Gerät.
 
@@ -34,6 +36,8 @@ const uint8_t PIN_ENC_SW  = 4;
 const uint8_t PIN_HALL    = 5;   // LOW = Magnet erkannt
 const uint8_t PIN_BUZZER  = 6;
 const uint8_t PIN_MOT[4]  = {8, 9, 10, 11};
+const uint8_t PIN_OLED_SCL = A0;
+const uint8_t PIN_OLED_SDA = A1;   // DS3231 nutzt A4 (SDA) / A5 (SCL)
 
 // ---------------- Mechanik ----------------
 const uint8_t  SECTORS      = 29;     // muss zu N in pillendose.scad passen
@@ -55,7 +59,9 @@ const uint16_t MAGIC = 0x5044;
 Settings cfg;
 
 RTC_DS3231 rtc;
-U8X8_SSD1306_128X64_NONAME_HW_I2C oled(U8X8_PIN_NONE);
+// OLED an eigenen Pins (Software-I2C), damit jedes Modul sein eigenes Kabel
+// am Steck-Shield hat und keine I2C-Leitung geteilt oder gelötet werden muss.
+U8X8_SSD1306_128X64_NONAME_SW_I2C oled(PIN_OLED_SCL, PIN_OLED_SDA, U8X8_PIN_NONE);
 
 long    motorPos   = 0;     // Halbschritte relativ zur Nullposition
 uint8_t phase      = 0;

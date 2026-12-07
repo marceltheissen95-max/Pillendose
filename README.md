@@ -1,4 +1,4 @@
-# Pillendose – automatischer Tablettenspender (Entwurf v0.3)
+# Pillendose – automatischer Tablettenspender (Entwurf v0.4)
 
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
 ein Fach in eine Schublade aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
@@ -64,31 +64,42 @@ nach außen verlegt (Radius 54–84 mm statt 29–66 mm).*
 
 | Teil | Menge | ca. Preis |
 |---|---|---|
-| Arduino Nano (ATmega328P, USB-C) | 1 | 3,00 € |
+| Arduino Nano (ATmega328P, USB-C), **Stiftleisten bereits gelötet** | 1 | 3,00 € |
+| Nano I/O-Shield / Expansion Board (Nano wird eingesteckt, jeder Pin mit V/G daneben) | 1 | 1,50 € |
 | 28BYJ-48 5 V Schrittmotor + ULN2003-Treiberplatine | 1 | 2,00 € |
 | DS3231 RTC-Modul (mit CR2032/LIR2032) | 1 | 1,50 € |
-| 0,96" OLED SSD1306 I2C, 128×64 | 1 | 2,00 € |
+| 0,96" OLED SSD1306 I2C, 128×64, **Stiftleiste gelötet** | 1 | 2,00 € |
 | KY-040 Drehgeber mit Taster + Drehknopf | 1 | 0,80 € |
-| A3144 Hallsensor (TO-92) | 1 | 0,10 € |
+| KY-003 Hallsensor-Modul (A3144 auf Platine, Stifte gelötet) | 1 | 0,30 € |
 | Neodym-Magnet 6 × 2 mm | 1 | 0,05 € |
-| Passiver Piezo-Summer (12 mm) | 1 | 0,05 € |
-| Dupont-Kabel F-F, Schrumpfschlauch | 1 Satz | 0,80 € |
+| KY-006 Passiv-Summer-Modul | 1 | 0,30 € |
+| Dupont-Kabel Buchse-Buchse, 20 cm (40er-Streifen) | 1 Satz | 0,80 € |
 | Schrauben M3 × 10 (4× Deck), M3 × 6 + Mutter (2× Motor) | 6 | 0,20 € |
-| **Summe Elektronik** | | **≈ 10,80 €** |
+| **Summe Elektronik** | | **≈ 12,80 €** |
+
+**Kein Löten nötig.** Alle Module gibt es mit fertig eingelöteten Stiften. Beim Bestellen auf „soldered“ bzw. „with pins“ achten. Der Motor wird per Stecker an die Treiberplatine gesteckt, alles andere mit Dupont-Kabeln.
 
 Strom: USB-C-Netzteil (5 V, ≥ 1 A) direkt am Nano. Der Motor zieht nur während der Ausgabe ca. 250 mA.
 
-## Verdrahtung
+## Steckplan (nur Dupont-Kabel, kein Löten)
 
-| Modul | Pin | Arduino Nano |
+Das I/O-Shield hat an jedem Pin eine Dreierreihe **S / V / G** (Signal, 5 V, Masse).
+Jedes Modul bekommt seine eigenen Pins, so muss kein Kabel geteilt oder gespleißt werden.
+Den Spannungs-Jumper des Shields (falls vorhanden) auf **5 V** stellen.
+
+| Modul | Modul-Pin | Shield-Pin |
 |---|---|---|
-| OLED + DS3231 | SDA / SCL | A4 / A5 |
-| OLED + DS3231 | VCC / GND | 5V / GND |
-| KY-040 | CLK / DT / SW | D2 / D3 / D4 |
-| A3144 (Pin 1 VCC, 2 GND, 3 OUT) | OUT | D5 (interner Pull-up) |
-| Piezo (+) | | D6 (Ton per `tone()`) |
-| ULN2003 | IN1–IN4 | D8–D11 |
-| ULN2003 | + / − | 5V / GND |
+| DS3231 (Uhr) | SDA / SCL | A4 (S) / A5 (S) |
+| DS3231 | VCC / GND | V / G an A4 |
+| OLED | SCL / SDA | A0 (S) / A1 (S) |
+| OLED | VCC / GND | V / G an A0 |
+| KY-040 Drehgeber | CLK / DT / SW | D2 / D3 / D4 (S) |
+| KY-040 | + / GND | V / G an D2 |
+| KY-003 Hallsensor | S / + / − | D5: S / V / G |
+| KY-006 Summer | S / − | D6: S / G |
+| ULN2003 Treiber | IN1–IN4 | D8–D11 (S) |
+| ULN2003 | + / − | V / G an D8 |
+| 28BYJ-48 Motor | 5-pol. Stecker | in die Buchse auf der ULN2003-Platine |
 
 ## 3D-Druck
 
@@ -114,10 +125,10 @@ Der A1 mini (180 mm) ist zu klein.
 ## Zusammenbau (ca. 20 Minuten)
 
 1. Magnet in die Tasche unter dem Karussell kleben. Der A3144 reagiert nur auf einen Pol: vorher mit dem Sensor testen, welche Seite nach unten muss.
-2. Hallsensor in die Tasche unter der Bodenplatte kleben, Kabel im Kanal nach hinten.
+2. KY-003-Modul unter die Bodenplatte kleben: die Beinchen des Sensors von Hand um 90° biegen (kein Löten), sodass der Sensorkopf flach in der Tasche über dem Magneten liegt.
 3. Motor mit 2 Schrauben unter die Bodenplatte schrauben (Welle nach oben durch das Mittelloch).
-4. Module ins Gehäuse kleben (doppelseitiges Schaumklebeband, v0.2 bekommt Halter), OLED/Drehgeber von innen in die Front, Nano mit USB-C an die Rückwand.
-5. Stecker verbinden (Tabelle oben), Firmware aufspielen.
+4. Nano ins I/O-Shield stecken, das Shield mit doppelseitigem Schaumklebeband auf den Boden kleben, USB-C zum Langloch in der Rückwand. Die übrigen Module ebenfalls kleben. Drehgeber mit seiner Mutter in der Front verschrauben, OLED von innen ins Fenster kleben. Feste Halter folgen, sobald die echten Module zum Nachmessen da sind.
+5. Kabel nach Steckplan stecken, Firmware per USB aufspielen.
 6. Bodenplatte mit 4 Schrauben aufs Gehäuse, Karussell auf die Welle stecken, Schublade rein, Deckel drauf.
 7. Menü → *Null justieren*: Blindfach mittig über das Loch drehen, bestätigen. Fertig.
 
@@ -149,6 +160,7 @@ von den Regeln für Elektrogeräte und ggf. Medizinprodukte. Das hängt vom Ger�
 - [ ] Fusion-360-Modell aufbauen (dieses OpenSCAD-Modell dient als Maßvorlage)
 - [ ] Optional: Deckel abschließbar / Kindersicherung, Batteriebetrieb (Pro Mini + Sleep)
 
-**Signal (v0.3):** Bewusst nur ein Piezo und keine LED, weil das die günstigste Lösung ist (0,05 €).
+**Signal:** Bewusst nur ein Summer und keine LED, weil das die günstigste Lösung ist.
 Bestätigt wird mit dem Drehknopf, der ohnehin verbaut ist, und nicht über einen Schubladensensor.
-Wer lieber ein stilles Signal möchte, lötet statt des Piezos eine LED mit 220 Ω an D6. Der Code muss dafür nicht geändert werden, die LED flackert dann im Takt der Pieptöne.
+Wer lieber ein stilles Signal möchte, steckt statt des Summer-Moduls ein LED-Modul (z. B. KY-011) an D6.
+Der Code muss dafür nicht geändert werden, die LED flackert dann im Takt der Pieptöne.
