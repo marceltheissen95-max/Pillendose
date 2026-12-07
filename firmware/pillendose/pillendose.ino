@@ -1,5 +1,5 @@
 /*
-  Pillendose v0.2 – Firmware-Entwurf
+  Pillendose v0.3 – Firmware-Entwurf
   ---------------------------------------------------------------
   Hardware (alles Standard-Module, z. B. AliExpress):
     Arduino Nano (ATmega328P, USB-C)     – Steuerung + Stromversorgung 5 V
@@ -8,7 +8,7 @@
     0,96" OLED SSD1306 I2C (128x64)      – Anzeige
     KY-040 Drehgeber mit Taster          – einzige Bedienung
     A3144 Hallsensor + 6x2 mm Magnet     – Nullposition (Blindfach)
-    Aktiver Summer 5 V, LED 5 mm + 220 Ohm
+    Passiver Piezo-Summer (Signal bis zur Bestätigung)
 
   Keine App, kein WLAN, kein Bluetooth: alle Einstellungen am Gerät.
 
@@ -19,7 +19,7 @@
     Drehen = Auswahl/Wert ändern, Drücken = OK
     Startbildschirm: Uhrzeit, nächste Einnahme, verbleibende Fächer
     Drücken im Startbildschirm -> Menü
-    Bei fälliger Einnahme: Summer + LED, Drücken = quittieren
+    Bei fälliger Einnahme: Piepton (30 s, nach 15 min alle 5 min) + Anzeige, Drücken = quittieren
 */
 
 #include <Wire.h>
@@ -33,7 +33,6 @@ const uint8_t PIN_ENC_B   = 3;
 const uint8_t PIN_ENC_SW  = 4;
 const uint8_t PIN_HALL    = 5;   // LOW = Magnet erkannt
 const uint8_t PIN_BUZZER  = 6;
-const uint8_t PIN_LED     = 7;
 const uint8_t PIN_MOT[4]  = {8, 9, 10, 11};
 
 // ---------------- Mechanik ----------------
@@ -172,7 +171,8 @@ int nextDoseIndex(const DateTime &now, uint16_t &inMin) {
   return best;
 }
 
-void beep(uint16_t ms) { digitalWrite(PIN_BUZZER, HIGH); delay(ms); digitalWrite(PIN_BUZZER, LOW); }
+// Passiver Piezo (ca. 0,05 €), angesteuert mit 2,7 kHz (Resonanzfrequenz typischer Piezos)
+void beep(uint16_t ms) { tone(PIN_BUZZER, 2700); delay(ms); noTone(PIN_BUZZER); }
 
 // =====================================================================
 //  Ausgabe
@@ -347,7 +347,6 @@ void setup() {
   pinMode(PIN_ENC_SW, INPUT_PULLUP);
   pinMode(PIN_HALL, INPUT_PULLUP);
   pinMode(PIN_BUZZER, OUTPUT);
-  pinMode(PIN_LED, OUTPUT);
   for (uint8_t i = 0; i < 4; i++) pinMode(PIN_MOT[i], OUTPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_A), encISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_B), encISR, CHANGE);
@@ -377,20 +376,20 @@ void loop() {
       if (cfg.minutes[i] == m) { dispense(now); break; }
   }
 
-  // Erinnerung: LED blinkt, Summer piept jede Minute, max. 60 min
+  // Erinnerung per Piezo
   if (alarmActive) {
+    // Signal, bis die Einnahme per Knopfdruck bestätigt wird:
+    // erste 15 min alle 30 s, danach alle 5 min (endlos, bis bestätigt)
     static uint32_t lastBeep = 0;
-    digitalWrite(PIN_LED, (millis() / 400) & 1);
-    if (millis() - alarmStart < 3600000UL &&
-        (lastBeep < alarmStart || millis() - lastBeep >= 60000UL)) {
-      lastBeep = millis(); beep(150); delay(100); beep(150);
+    uint32_t sinceStart = millis() - alarmStart;
+    uint32_t interval = sinceStart < 900000UL ? 30000UL : 300000UL;
+    if (lastBeep < alarmStart || millis() - lastBeep >= interval) {
+      lastBeep = millis(); beep(150); delay(100); beep(150); delay(100); beep(150);
     }
-  } else {
-    digitalWrite(PIN_LED, LOW);
   }
 
   if (pressed()) {
-    if (alarmActive) { alarmActive = false; digitalWrite(PIN_LED, LOW); oled.clear(); }
+    if (alarmActive) { alarmActive = false; oled.clear(); }
     else { menu(); }
   }
   readEnc();     // Drehungen im Startbildschirm ignorieren

@@ -1,7 +1,7 @@
-# Pillendose – automatischer Tablettenspender (Entwurf v0.2)
+# Pillendose – automatischer Tablettenspender (Entwurf v0.3)
 
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
-ein Fach in eine Schublade aus, piept und blinkt, bis die Einnahme per Knopfdruck bestätigt wird.
+ein Fach in eine Schublade aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
 Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, kein Bluetooth**.
 
 | Einnahmen pro Tag | Reichweite einer Füllung |
@@ -58,7 +58,7 @@ nach außen verlegt (Radius 54–84 mm statt 29–66 mm).*
 * **Startbildschirm:** Uhrzeit, nächste Einnahme, verbleibende Fächer
 * **Drücken** → Menü: *Uhrzeit stellen · Einnahmezeiten (1–4 pro Tag, 5-min-Raster) · Befüllen · Füllplan zeigen · Null justieren*
 * **Befüllen:** Karussell fährt auf Null, das Display zeigt den Füllplan („Fach 1 → Mo 08.12. 08:00“ …). Fächer sind auf dem Rand nummeriert.
-* **Einnahme fällig:** Fach wird ausgegeben, LED blinkt, Summer piept jede Minute (max. 1 h), Drücken = quittiert.
+* **Einnahme fällig:** Fach wird ausgegeben, das Display zeigt „EINNAHME!“, der Piezo piept 15 min lang alle 30 s und danach alle 5 min, **bis der Drehknopf gedrückt wird**.
 
 ## Stückliste (Elektronik, typische AliExpress-Preise)
 
@@ -71,11 +71,10 @@ nach außen verlegt (Radius 54–84 mm statt 29–66 mm).*
 | KY-040 Drehgeber mit Taster + Drehknopf | 1 | 0,80 € |
 | A3144 Hallsensor (TO-92) | 1 | 0,10 € |
 | Neodym-Magnet 6 × 2 mm | 1 | 0,05 € |
-| Aktiver Summer 5 V | 1 | 0,20 € |
-| LED 5 mm + 220 Ω | 1 | 0,05 € |
+| Passiver Piezo-Summer (12 mm) | 1 | 0,05 € |
 | Dupont-Kabel F-F, Schrumpfschlauch | 1 Satz | 0,80 € |
 | Schrauben M3 × 10 (4× Deck), M3 × 6 + Mutter (2× Motor) | 6 | 0,20 € |
-| **Summe Elektronik** | | **≈ 11 €** |
+| **Summe Elektronik** | | **≈ 10,80 €** |
 
 Strom: USB-C-Netzteil (5 V, ≥ 1 A) direkt am Nano. Der Motor zieht nur während der Ausgabe ca. 250 mA.
 
@@ -87,8 +86,7 @@ Strom: USB-C-Netzteil (5 V, ≥ 1 A) direkt am Nano. Der Motor zieht nur währen
 | OLED + DS3231 | VCC / GND | 5V / GND |
 | KY-040 | CLK / DT / SW | D2 / D3 / D4 |
 | A3144 (Pin 1 VCC, 2 GND, 3 OUT) | OUT | D5 (interner Pull-up) |
-| Summer (+) | | D6 |
-| LED (über 220 Ω) | | D7 |
+| Piezo (+) | | D6 (Ton per `tone()`) |
 | ULN2003 | IN1–IN4 | D8–D11 |
 | ULN2003 | + / − | 5V / GND |
 
@@ -118,7 +116,7 @@ Der A1 mini (180 mm) ist zu klein.
 1. Magnet in die Tasche unter dem Karussell kleben. Der A3144 reagiert nur auf einen Pol: vorher mit dem Sensor testen, welche Seite nach unten muss.
 2. Hallsensor in die Tasche unter der Bodenplatte kleben, Kabel im Kanal nach hinten.
 3. Motor mit 2 Schrauben unter die Bodenplatte schrauben (Welle nach oben durch das Mittelloch).
-4. Module ins Gehäuse kleben (doppelseitiges Schaumklebeband, v0.2 bekommt Halter), OLED/Drehgeber/LED von innen in die Front, Nano mit USB-C an die Rückwand.
+4. Module ins Gehäuse kleben (doppelseitiges Schaumklebeband, v0.2 bekommt Halter), OLED/Drehgeber von innen in die Front, Nano mit USB-C an die Rückwand.
 5. Stecker verbinden (Tabelle oben), Firmware aufspielen.
 6. Bodenplatte mit 4 Schrauben aufs Gehäuse, Karussell auf die Welle stecken, Schublade rein, Deckel drauf.
 7. Menü → *Null justieren*: Blindfach mittig über das Loch drehen, bestätigen. Fertig.
@@ -149,4 +147,8 @@ von den Regeln für Elektrogeräte und ggf. Medizinprodukte. Das hängt vom Ger�
 - [ ] Elektronik bestellen, Maße der realen Module nachmessen (Halter für Nano, ULN2003, RTC in v0.2)
 - [ ] Probedruck Karussell + Bodenplatte: Laufverhalten, Spaltmaß (0,8 mm), Hängenbleiben großer Kapseln
 - [ ] Fusion-360-Modell aufbauen (dieses OpenSCAD-Modell dient als Maßvorlage)
-- [ ] Optional: Deckel abschließbar / Kindersicherung, Batteriebetrieb (Pro Mini + Sleep), Sensor „Schublade entnommen“
+- [ ] Optional: Deckel abschließbar / Kindersicherung, Batteriebetrieb (Pro Mini + Sleep)
+
+**Signal (v0.3):** Bewusst nur ein Piezo und keine LED, weil das die günstigste Lösung ist (0,05 €).
+Bestätigt wird mit dem Drehknopf, der ohnehin verbaut ist, und nicht über einen Schubladensensor.
+Wer lieber ein stilles Signal möchte, lötet statt des Piezos eine LED mit 220 Ω an D6. Der Code muss dafür nicht geändert werden, die LED flackert dann im Takt der Pieptöne.

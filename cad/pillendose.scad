@@ -1,5 +1,5 @@
 // =====================================================================
-//  Pillendose v0.2  –  automatischer Tablettenspender (Karussell-Prinzip)
+//  Pillendose v0.3  –  automatischer Tablettenspender (Karussell-Prinzip)
 //  Parametrisch, für FDM-3D-Druck (PETG empfohlen, Deckel transparent)
 //
 //  Teile (Auswahl über PART):
@@ -123,12 +123,10 @@ module base() {
         translate([-UI_X - 12.5, -W/2 - 1, 52 - 7]) cube([25, WALL + 2, 14]);
         // Drehgeber KY-040 (Gewindehals M7)
         translate([UI_X, -W/2 - 1, 52]) rotate([-90,0,0]) cylinder(d = 7.5, h = WALL + 2);
-        // Status-LED 5 mm
-        translate([-UI_X, -W/2 - 1, 38]) rotate([-90,0,0]) cylinder(d = 5.2, h = WALL + 2);
         // USB-C-Durchführung hinten (Arduino Nano USB-C)
         translate([0, W/2 - WALL - 1, 14]) rotate([-90,0,0])
             linear_extrude(WALL + 2) offset(1.5) square([11, 5], center = true);
-        // Lautsprecher-/Lüftungsschlitze seitlich
+        // Schallschlitze für den Piezo (seitlich)
         for (i = [-2:2]) translate([W/2 - WALL - 1, i*7 + 20, 20])
             cube([WALL + 2, 3, 22]);
     }
