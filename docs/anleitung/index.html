@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pillendose Bauanleitung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friendly, almost wordless
+   IDEA a flat-pack assembly booklet: paper pages, numbered steps, line drawings, counts instead of sentences
+   PICTURE line drawings rendered from the real CAD model, the part being added in signal orange
+   COLOUR paper white, ink black, one signal orange #ff6a1a; fixed paper palette in both themes
+   TYPE Archivo 900 for step numbers and counts, Archivo for the few words
+   LAYOUT cover band, parts inventory, then a two-column grid of step cards (one column on phones) */
+:root{color-scheme:light;--paper:#fff;--ink:#1c1c20;--soft:#6b6b72;--line:#d9d9de;--tint:#f4f4f6;--acc:#ff6a1a;--accsoft:#fff0e6}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#e9e9ec}
+body{margin:0;color:var(--ink);font:16px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+.book{max-width:1180px;margin:0 auto;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);align-items:center;border-bottom:6px solid var(--ink)}
+.cover h1{font-weight:900;font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-.03em;margin:0 0 6px}
+.cover .sub{font-size:20px;color:var(--soft);margin:0 0 24px}
+.needs{display:flex;flex-wrap:wrap;gap:10px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;padding:12px 6px;border:2px solid var(--ink);border-radius:14px;font-size:13px;text-align:center;line-height:1.2}
+.tool svg{width:52px;height:52px}
+.time{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-top:20px}
+.time svg{width:34px;height:34px}
+h2{font-weight:900;font-size:32px;letter-spacing:-.02em;margin:0 0 18px;line-height:1.05}
+.parts{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;border-bottom:2px solid var(--line)}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pc{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.pc svg{flex:none;width:44px;height:44px}
+.pc b{font-weight:900;font-size:22px;white-space:nowrap}
+.pn{font-weight:600;white-space:nowrap}
+.pc span{display:block;font-size:13px;color:var(--soft);line-height:1.25}
+.letters{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.letters i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;margin-right:4px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.step{position:relative;padding:22px max(3vw,16px) 26px;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.step:nth-child(odd){border-right:2px solid var(--line)}
+.step.wide{grid-column:1/-1;border-right:0}
+.no{font-weight:900;font-size:64px;line-height:.9;letter-spacing:-.04em}
+.cap{font-size:15px;color:var(--soft);max-width:44ch}
+.cap b{color:var(--ink)}
+.pic{flex:1;display:grid;place-items:center;min-height:240px}
+.pic img{max-height:340px;width:auto}
+.duo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center}
+.badges{position:absolute;top:22px;right:max(3vw,16px);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bd{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:4px 12px 4px 6px;font-weight:800;font-size:18px;background:#fff;white-space:nowrap}
+.bd svg{width:30px;height:30px}
+.warn{display:flex;gap:10px;align-items:center;background:var(--accsoft);border-radius:12px;padding:8px 12px;font-size:14px}
+.warn svg{flex:none;width:30px;height:30px}
+.fig{position:relative;width:100%}
+.fig svg{width:100%;height:auto;display:block}
+.wire text{font:600 13px Archivo,Arial,sans-serif}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.scr{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;font-size:14px}
+.oled{width:100%;max-width:220px;aspect-ratio:2/1;background:#0d1020;border:6px solid #2a2a30;border-radius:6px;color:#8fd6ff;font:600 15px/1.35 "Courier New",monospace;padding:8px 10px;text-align:left;white-space:pre}
+.act{display:flex;gap:6px;align-items:center;font-weight:800}
+.act svg{width:28px;height:28px}
+.done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--ink);color:#fff}
+.done h2{color:#fff;font-size:44px}
+.done ul{margin:0;padding-left:20px}
+.done li{margin:4px 0}
+.foot{font-size:13px;color:var(--soft);padding:14px max(4vw,16px);text-align:right}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.step:nth-child(odd){border-right:0}.cover,.parts,.done{grid-template-columns:minmax(0,1fr)}.screens{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pn{white-space:normal}.plist{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.no{font-size:48px}.badges{position:static;justify-content:flex-start}.pic{min-height:0}}
+@media print{html,body{background:#fff}.book{box-shadow:none;max-width:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(odd){border-right:2px solid var(--line)}.step.wide{border-right:0}.pic img{max-height:300px}.cover,.parts{break-after:page}.done{break-inside:avoid;break-before:page}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="book">
+
+<section class="band cover">
+  <div>
+    <h1>Pillendose</h1>
+    <p class="sub">Bauanleitung · v0.4 · ohne Löten</p>
+    <div class="needs">
+      <div class="tool"><svg viewBox="0 0 60 60"><path d="M30 4v20" stroke="#1c1c20" stroke-width="5" stroke-linecap="round"/><path d="M26 6h8M27 2h6" stroke="#1c1c20" stroke-width="2"/><rect x="22" y="24" width="16" height="32" rx="7" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5"/><path d="M27 32v16M33 32v16" stroke="#1c1c20" stroke-width="2"/></svg>Schrauben­dreher PH1</div>
+      <div class="tool"><svg viewBox="0 0 60 60"><path d="M24 20h12v34a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M27 20l3-14 3 14" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="2.5" r="2" fill="#1c1c20"/><path d="M24 34h12" stroke="#1c1c20" stroke-width="2"/></svg>Sekunden­kleber</div>
+      <div class="tool"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><circle cx="30" cy="30" r="9" fill="#f4f4f6" stroke="#1c1c20" stroke-width="2.5"/><path d="M48 44l10 4-4 8-12-6" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5" stroke-linejoin="round"/></svg>Schaum­klebeband</div>
+      <div class="tool"><svg viewBox="0 0 60 60"><rect x="8" y="12" width="44" height="28" rx="3" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M2 46h56l-4 6H6z" fill="#f4f4f6" stroke="#1c1c20" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 40v-6" stroke="#ff6a1a" stroke-width="3"/></svg>Computer + USB‑C‑Kabel</div>
+    </div>
+    <div class="time"><svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="16" fill="#fff" stroke="#1c1c20" stroke-width="3"/><path d="M20 21V11M20 21l7 5" stroke="#ff6a1a" stroke-width="3" stroke-linecap="round"/><path d="M15 3h10" stroke="#1c1c20" stroke-width="3"/></svg>ca. 30 min</div>
+  </div>
+  <img src="img/done.png" alt="Fertig zusammengebaute Pillendose mit Karussell unter dem Deckel">
+</section>
+
+<section class="band parts">
+  <div>
+    <h2>Druckteile</h2>
+    <img src="img/parts.png" alt="Die fünf Druckteile: Gehäuse, Deckel, Schublade, Bodenplatte, Karussell">
+    <div class="letters"><span><i>A</i>Gehäuse</span><span><i>B</i>Deckel</span><span><i>C</i>Bodenplatte</span><span><i>D</i>Karussell</span><span><i>E</i>Schublade</span></div>
+  </div>
+  <div>
+    <h2>Kleinteile</h2>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+
+<section class="steps" id="steps"></section>
+
+<section class="band done">
+  <img src="img/done.png" alt="" style="background:#fff;border-radius:14px;padding:12px">
+  <div>
+    <h2>Fertig.</h2>
+    <ul>
+      <li>Deckel ab → Fächer 1 bis 28 nach Füllplan füllen</li>
+      <li>Fach 1 liegt direkt <b>rechts</b> neben dem Punkt ●</li>
+      <li>Piept es: Tabletten aus der Schublade nehmen, Knopf drücken</li>
+      <li>Display zeigt „LEER“ → neu befüllen</li>
+    </ul>
+  </div>
+</section>
+<div class="foot">Pillendose v0.4 · Bilder aus dem CAD-Modell · Elektronik: Standardmodule mit fertig gelöteten Stiften</div>
+</div>
+
+<script>
+{
+const I = {
+  screw: '<svg viewBox="0 0 40 40"><rect x="13" y="4" width="14" height="6" rx="2" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M20 4v6" stroke="#1c1c20" stroke-width="2"/><path d="M17 10h6v20l-3 6-3-6z" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 15l6 2M17 20l6 2M17 25l6 2" stroke="#1c1c20" stroke-width="1.5"/></svg>',
+  nut: '<svg viewBox="0 0 40 40"><path d="M20 6l12 7v14l-12 7-12-7V13z" fill="#fff" stroke="#1c1c20" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="5" fill="#f4f4f6" stroke="#1c1c20" stroke-width="2.5"/></svg>',
+  magnet: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="16" rx="13" ry="6" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5"/><path d="M7 16v8c0 3.3 5.8 6 13 6s13-2.7 13-6v-8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/></svg>',
+  board: '<svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" rx="2" fill="#cfe3d4" stroke="#1c1c20" stroke-width="2.5"/><rect x="13" y="14" width="10" height="9" fill="#1c1c20"/><path d="M9 31v5M14 31v5M19 31v5" stroke="#1c1c20" stroke-width="2.5"/></svg>',
+  wire: '<svg viewBox="0 0 40 40"><path d="M6 30c8-22 20 4 28-18" fill="none" stroke="#ff6a1a" stroke-width="4"/><rect x="2" y="28" width="8" height="10" fill="#1c1c20"/><rect x="30" y="2" width="8" height="10" fill="#1c1c20"/></svg>',
+  motor: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M4 22h4M32 22h4" stroke="#1c1c20" stroke-width="4"/><circle cx="20" cy="14" r="3" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2"/></svg>',
+  glue: '<svg viewBox="0 0 40 40"><path d="M20 4c6 10 10 15 10 21a10 10 0 0 1-20 0c0-6 4-11 10-21z" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2.5"/></svg>',
+  tape: '<svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="16" rx="2" fill="#ffe08a" stroke="#1c1c20" stroke-width="2.5"/><path d="M12 12v16M28 12v16" stroke="#1c1c20" stroke-width="1.5" stroke-dasharray="2 2"/></svg>',
+  warn: '<svg viewBox="0 0 30 30"><path d="M15 3l13 23H2z" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2" stroke-linejoin="round"/><path d="M15 11v7" stroke="#1c1c20" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="22" r="1.8" fill="#1c1c20"/></svg>',
+  turn: '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M4 11a12 12 0 0 1 20-5" fill="none" stroke="#ff6a1a" stroke-width="2.5"/><path d="M24 2v5h-5" fill="none" stroke="#ff6a1a" stroke-width="2.5"/></svg>',
+  press: '<svg viewBox="0 0 30 30"><circle cx="15" cy="20" r="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><path d="M15 1v9M11 6l4 4 4-4" fill="none" stroke="#ff6a1a" stroke-width="2.5"/></svg>'
+};
+
+const parts = [
+  ['screw', '4×', 'M3 × 10', 'Bodenplatte'],
+  ['screw', '2×', 'M3 × 6', 'Motor'],
+  ['nut',   '2×', 'Mutter M3', 'Motor'],
+  ['magnet','1×', 'Magnet 6 × 2', 'Karussell'],
+  ['motor', '1×', '28BYJ-48', 'mit Treiber ULN2003'],
+  ['board', '1×', 'Nano + I/O-Shield', 'Stifte gelötet'],
+  ['board', '5×', 'Module', 'Uhr, Display, Knopf, Hall, Summer'],
+  ['wire',  '20×', 'Dupont-Kabel', 'Buchse–Buchse']
+];
+document.getElementById('plist').innerHTML = parts.map(p =>
+  `<div class="pc">${I[p[0]]}<div><b>${p[1]}</b><div class="pn">${p[2]}</div><span>${p[3]}</span></div></div>`).join('');
+
+const bd = (icon, n) => `<div class="bd">${I[icon]}${n}</div>`;
+const warn = t => `<div class="warn">${I.warn}<div>${t}</div></div>`;
+
+const wiring = `<div class="fig"><svg viewBox="0 0 900 560" role="img" aria-label="Steckplan: jedes Modul an seine eigenen Pins des I/O-Shields">
+<defs><marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" fill="#1c1c20"/></marker></defs>
+<rect x="300" y="170" width="300" height="230" rx="10" fill="#cfe3d4" stroke="#1c1c20" stroke-width="3"/>
+<rect x="400" y="215" width="100" height="140" rx="4" fill="#2b2b33" stroke="#1c1c20" stroke-width="2"/>
+<rect x="430" y="355" width="40" height="22" fill="#c9c9cf" stroke="#1c1c20" stroke-width="2"/>
+<text x="450" y="290" fill="#fff" text-anchor="middle" font-weight="800" font-size="18">Nano</text>
+<text x="450" y="420" text-anchor="middle" font-size="13" fill="#6b6b72">USB-C → Rückwand</text>
+${['D2','D3','D4','D5','D6','D8','D9','D10','D11'].map((p,i)=>`<g><rect x="${316+i*30}" y="178" width="26" height="22" rx="2" fill="#1c1c20"/><text x="${329+i*30}" y="193" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${p}</text></g>`).join('')}
+${[['A0',340],['A1',370],['A4',500],['A5',530]].map(p=>`<g><rect x="${p[1]-13}" y="370" width="26" height="22" rx="2" fill="#1c1c20"/><text x="${p[1]}" y="385" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${p[0]}</text></g>`).join('')}
+<g class="wire" fill="none" stroke-width="4" stroke-linecap="round">
+  <path d="M120 112V140H329V180M150 112V150H359V180M180 112V160H389V180" stroke="#ff6a1a"/>
+  <path d="M419 112V180" stroke="#2f80ed"/>
+  <path d="M600 112V140H449V180" stroke="#9b51e0"/>
+  <path d="M700 270H479V190M700 290H509V190M700 310H539V190M700 330H569V190" stroke="#27ae60" stroke-width="3"/>
+  <path d="M340 392V450H200V470M370 392V440H230V470" stroke="#eb5757"/>
+  <path d="M500 392V440H650V470M530 392V450H680V470" stroke="#f2a900"/>
+</g>
+<g font-size="14">
+  <rect x="60" y="40" width="160" height="72" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="140" y="70" text-anchor="middle" font-weight="800">Drehknopf</text><text x="140" y="92" text-anchor="middle" fill="#6b6b72">KY-040 → D2 · D3 · D4</text>
+  <rect x="350" y="40" width="140" height="72" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="420" y="70" text-anchor="middle" font-weight="800">Hallsensor</text><text x="420" y="92" text-anchor="middle" fill="#6b6b72">KY-003 → D5</text>
+  <rect x="530" y="40" width="140" height="72" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="600" y="70" text-anchor="middle" font-weight="800">Summer</text><text x="600" y="92" text-anchor="middle" fill="#6b6b72">KY-006 → D6</text>
+  <rect x="700" y="250" width="150" height="100" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="775" y="285" text-anchor="middle" font-weight="800">Treiber</text><text x="775" y="307" text-anchor="middle" fill="#6b6b72">ULN2003</text><text x="775" y="329" text-anchor="middle" fill="#6b6b72">IN1–4 → D8–D11</text>
+  <circle cx="815" cy="430" r="40" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="815" y="435" text-anchor="middle" font-weight="800">Motor</text>
+  <path d="M790 350v45" stroke="#1c1c20" stroke-width="5"/>
+  <rect x="120" y="470" width="170" height="72" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="205" y="500" text-anchor="middle" font-weight="800">Display</text><text x="205" y="522" text-anchor="middle" fill="#6b6b72">SCL → A0 · SDA → A1</text>
+  <rect x="580" y="470" width="170" height="72" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="2.5"/><text x="665" y="500" text-anchor="middle" font-weight="800">Uhr DS3231</text><text x="665" y="522" text-anchor="middle" fill="#6b6b72">SDA → A4 · SCL → A5</text>
+</g>
+</svg></div>`;
+
+const laptop = `<div class="fig"><svg viewBox="0 0 560 220" role="img" aria-label="Computer per USB-C-Kabel mit der Pillendose verbinden">
+<rect x="20" y="30" width="200" height="130" rx="8" fill="#fff" stroke="#1c1c20" stroke-width="3"/>
+<rect x="34" y="44" width="172" height="102" fill="#f4f4f6"/>
+<text x="46" y="72" font-size="14" font-weight="800">Arduino IDE</text>
+<text x="46" y="96" font-size="13" fill="#6b6b72">Board: Arduino Nano</text>
+<text x="46" y="116" font-size="13" fill="#6b6b72">+ RTClib, U8g2</text>
+<rect x="150" y="122" width="46" height="18" rx="4" fill="#ff6a1a"/><text x="173" y="135" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">→</text>
+<path d="M2 160h236l-12 16H14z" fill="#f4f4f6" stroke="#1c1c20" stroke-width="3" stroke-linejoin="round"/>
+<path d="M238 150c60 0 60 60 120 60h60" fill="none" stroke="#1c1c20" stroke-width="5"/>
+<rect x="400" y="60" width="150" height="150" rx="16" fill="#fff" stroke="#1c1c20" stroke-width="3"/>
+<rect x="418" y="200" width="22" height="12" fill="#ff6a1a" stroke="#1c1c20" stroke-width="2"/>
+<text x="475" y="140" text-anchor="middle" font-size="14" fill="#6b6b72">Rückseite</text>
+</svg></div>`;
+
+const screens = [
+  ['Uhrzeit stellen\nEinnahmezeiten\n>Null justieren', 'Blindfach ● mittig über das Loch drehen'],
+  ['Einnahme 1\n   08:00\n\nDruecken = OK', 'Zeiten: 1 bis 4 pro Tag'],
+  ['Fach -> Termin\n01 Mo 08. 08:00\n02 Di 09. 08:00', 'Befüllen: Füllplan abarbeiten']
+];
+const setup = `<div class="screens">${screens.map(s => `<div class="scr"><div class="oled">${s[0]}</div><div class="act">${I.turn}${I.press}</div><div>${s[1]}</div></div>`).join('')}</div>`;
+
+const steps = [
+  {img:'s1', cap:'Karussell umdrehen. Magnet in die Tasche kleben.', b:[['magnet','1×'],['glue','']], w:'Test vorher: Hallsensor reagiert nur auf eine Magnetseite. Sonst Magnet umdrehen.'},
+  {img:'s2', cap:'Bodenplatte umdrehen. Sensor-Beinchen von Hand 90° biegen, Sensorkopf in die Tasche, Platine kleben.', b:[['board','1×'],['glue','']]},
+  {img:'s3', cap:'Motor aufsetzen, Welle durch das Mittelloch.', b:[['screw','2× M3×6'],['nut','2×']]},
+  {img:'s4', cap:'Nano ins Shield stecken. Shield auf den Boden kleben, <b>USB nach hinten</b>.', b:[['tape','']]},
+  {img:'s5', cap:'Uhr, Treiber und Summer aufkleben.', b:[['board','3×'],['tape','']]},
+  {img:'s6', img2:'s6b', cap:'Display von innen ins Fenster kleben. Drehknopf mit Mutter verschrauben, Kappe außen aufstecken.', b:[['board','2×']]},
+  {html:wiring, wide:true, cap:'Stecken. Jede Pinreihe am Shield hat <b>S · V · G</b> (Signal, 5 V, Masse). Strom immer vom selben Pin nehmen wie das Signal.', b:[['wire','20×']], w:'Spannungs-Jumper am Shield auf 5 V.'},
+  {html:laptop, wide:true, cap:'Firmware aufspielen. Datei: firmware/pillendose.ino → Hochladen.', b:[]},
+  {img:'s9', cap:'Motorstecker in den Treiber. Bodenplatte aufsetzen, Fallschacht nach vorn.', b:[['screw','4× M3×10']]},
+  {img:'s10', cap:'Karussell auf die Welle drücken. Punkt ● zeigt nach vorn.', b:[]},
+  {img:'s11', cap:'Schublade einschieben.', b:[]},
+  {img:'s12', cap:'Deckel aufsetzen.', b:[]},
+  {html:setup, wide:true, cap:'USB-C-Netzteil einstecken. Bedienen: drehen = wählen, drücken = OK.', b:[['turn',''],['press','']], w:'Karussell nie von Hand drehen. Die Position kennt nur das Gerät.'}
+];
+document.getElementById('steps').innerHTML = steps.map((s, i) => {
+  const pic = s.html ? s.html
+    : s.img2 ? `<div class="duo"><img src="img/${s.img}.png" alt=""><img src="img/${s.img2}.png" alt=""></div>`
+    : `<img src="img/${s.img}.png" alt="">`;
+  return `<article class="step${s.wide ? ' wide' : ''}">
+    <div class="no">${i + 1}</div>
+    <div class="badges">${s.b.map(x => bd(x[0], x[1])).join('')}</div>
+    <div class="pic">${pic}</div>
+    <div class="cap">${s.cap}</div>
+    ${s.w ? warn(s.w) : ''}
+  </article>`;
+}).join('');
+}
+</script>
+</body>
+</html>

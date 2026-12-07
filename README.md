@@ -122,7 +122,10 @@ Empfehlung für Bambu Studio: Profil „Bambu PETG HF“ auf der texturierten PE
 3 Wände, 15 % Gyroid. Den Deckel in transparentem PETG mit 100 % Füllung drucken, das gibt die klarste Optik.
 Der A1 mini (180 mm) ist zu klein.
 
-## Zusammenbau (ca. 20 Minuten)
+## Zusammenbau (ca. 30 Minuten)
+
+Bildanleitung zum Ausdrucken: [`docs/anleitung/Pillendose-Bauanleitung.pdf`](docs/anleitung/Pillendose-Bauanleitung.pdf) (Quelle: `docs/anleitung/index.html`, Bilder aus `cad/anleitung.scad`).
+
 
 1. Magnet in die Tasche unter dem Karussell kleben. Der A3144 reagiert nur auf einen Pol: vorher mit dem Sensor testen, welche Seite nach unten muss.
 2. KY-003-Modul unter die Bodenplatte kleben: die Beinchen des Sensors von Hand um 90° biegen (kein Löten), sodass der Sensorkopf flach in der Tasche über dem Magneten liegt.
