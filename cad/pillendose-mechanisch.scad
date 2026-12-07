@@ -1,11 +1,13 @@
 // =====================================================================
 //  Pillendose M1  –  rein mechanische Version (ohne Strom, ohne Elektronik)
 //
-//  Ein Druck auf die Taste vorne rechts dreht das Karussell um genau ein Fach
+//  Ein Druck auf die Taste vorne links dreht das Karussell um genau ein Fach
 //  weiter. Prinzip: Schubstange mit federnder Schubklinke -> Schaltrad mit
 //  29 Sägezähnen unter der Bodenplatte -> Welle mit Passfeder -> Karussell.
-//  Eine zweite federnde Klinke (Sperrklinke) verhindert das Zurückdrehen und
-//  legt die Raststellung fest. Rückstellung der Taste: Kugelschreiberfeder.
+//  Unter dem Sägezahnkranz sitzt ein Rastkranz (Dreieckwelle); ein Rastbolzen mit
+//  Stahlfeder zieht das Rad aus jeder Zwischenstellung in die nächste Fachstellung
+//  (weniger als halb gedrückt -> zurück, mehr als halb -> ganz weiter).
+//  Rückstellung der Taste: Kugelschreiberfeder.
 //
 //  Übernommen aus v0.6 (pillendose.scad): Karussell-Fächer, Glas-Nische mit
 //  Trichter, Auffangschale, Deckel. Neu: base, deck, carousel (Bohrung),
@@ -17,8 +19,9 @@
 //    "carousel"  Karussell mit Bohrung für die Welle (Passfeder)
 //    "lid"       Deckel (unverändert aus v0.6)
 //    "wheel"     Schaltrad mit Welle
-//    "plate"     Schaltwerk-Träger mit Sperrklinke, Führung, Federanschlag
+//    "plate"     Schaltwerk-Träger mit Führung, Rastbolzen-Kanal, Federanschlag
 //    "slider"    Taste mit Schubstange und Schubklinke
+//    "plunger"   Rastbolzen (mit Druckfeder 0,7 x 7 x 30 mm)
 //    "assembly" / "exploded" / "mechanism"   Ansichten
 //
 //  Export:  openscad -D 'MPART="wheel"' -o wheel.stl pillendose-mechanisch.scad
@@ -30,11 +33,17 @@ MPART = "exploded";
 /* [Schaltwerk] */
 TR_T    = 46;     // Kopfkreisradius Schaltrad
 TR_R    = 40;     // Fußkreisradius Schaltrad (Zahnhöhe 6 mm)
-TR_H    = 6;      // Dicke Schaltrad
+TR_H    = 6.2;    // Dicke Sägezahnkranz
+DET_H   = 4.8;    // Dicke Rastkranz (unter dem Sägezahnkranz)
+DET_RV  = 48;     // Rastkranz: Radius in der Mulde (Fachstellung)
+DET_RP  = 53.6;   // Rastkranz: Radius auf der Spitze (halbes Fach), Flanken ca. 45°
+DET_A   = 14*360/29;   // Lage des Rastbolzens (links hinten, ungespiegelt)
+PL_W    = 6.4;    // Rastbolzen: Breite (Kanal +0,4)
+PL_L    = 14;     // Rastbolzen: Länge
+DSPR_L  = 24;     // Rastfeder eingebaut (Druckfeder 0,6 x 7 x 30 mm, ca. 0,5 N/mm -> 3..5,7 N)
 STROKE  = 11.6;   // Tastenhub = Weg von der Ruhelage bis die Taste an der Wand anliegt
                   // (Simulation: 1 Fach = 12,41°, Klinke fällt ab 10,4 mm ein, Rast bis 13 mm sicher)
 MRG     = 1.6;    // Abstand Schubklinke -> Zahnflanke in Ruhe [°] (ca. 1 mm Leerweg)
-FIX_M   = 0.15;   // Spiel Sperrklinke -> Zahnflanke in Raststellung [°]
 FING_T  = 1.3;    // Dicke der Federzungen (PETG)
 SH_D    = 10;     // Wellendurchmesser
 KEY_W   = 3;      // Passfeder Breite
@@ -45,7 +54,7 @@ FIT     = 0.2;    // Passungsspiel
 // Höhen im Deck-Bezug: z = 0 ist die Unterseite der Bodenplatte
 Z0      = H - DECK_T;         // Lage im Gehäuse
 PL_T    = 3;                  // Trägerplatte
-PL_TOP  = -10;                // Oberseite Trägerplatte
+PL_TOP  = -13;                // Oberseite Trägerplatte
 WH_Z    = PL_TOP + 0.3;       // Unterseite Schaltrad (0,3 mm Anlaufbund)
 SL_Z    = [PL_TOP + 0.2, -0.8];          // Schieber unten/oben
 SL_X    = [48, 60];                       // Schieber seitlich
@@ -56,7 +65,9 @@ SL_REAR = -40;                            // Ende Schieberkörper (Ruhe)
 CAP     = [20, 6, -16];                   // Tastenkappe: Breite, Dicke, Unterkante (z)
 SCREWS  = [[-58, 44], [70, -36], [70, -104]];   // Träger an Bodenplatte (M3x10 Senkkopf)
 
-/* [Nachrüstsatz Erinnerung: Ausbrechfenster im Gehäuse] */
+/* [Nachrüstsatz Erinnerung] */
+REED_C  = [71, -89];   // Mitte Reed-Modul KY-021 (liegt flach auf dem Träger, ungespiegelt)
+MAG_Y   = REED_C[1] - STROKE;   // Magnet in der Taste: steht bei voll gedrückter Taste neben dem Reed
 KO_DISP_X = 50;    // Display-Fenster (rechts neben der Glas-Nische)
 KO_ENC_X  = 85;    // Drehgeber
 KO_GAP    = 0.5;   // Trennfuge rund um die Ausbrechteile
@@ -84,11 +95,6 @@ PA  = PC - 0.9*PU;
 PB  = PC + 4.8*PU;
 PCC = P(46.6, -SECT - MRG - 0.45*SECT);
 P_ANCHOR = [SL_X[0] + 1.2, SL_REAR];
-// Sperrklinke an Zahn 14 (links hinten)
-FA  = P(41.2, 14*SECT - FIX_M);
-FB  = P(47.8, 14*SECT - FIX_M);
-FCC = P(46.6, 14*SECT - FIX_M - 0.45*SECT);
-F_ANCHOR = [-50.5, 33];
 
 module beam(p1, p2, t = FING_T) {
     hull() { translate(p1) circle(d = t, $fn = 16); translate(p2) circle(d = t, $fn = 16); }
@@ -97,9 +103,10 @@ module push_pawl_2d() {
     polygon([PA, PB, PCC]);
     beam(mid(PB, PCC), P_ANCHOR);
 }
-module fix_pawl_2d() {
-    polygon([FA, FB, FCC]);
-    beam(mid(FB, FCC), F_ANCHOR);
+// Rastkranz: Dreieckwelle, Mulden bei k*SECT (Fachstellungen), Spitzen dazwischen.
+// Der Rastbolzen zieht das Rad aus JEDER Zwischenstellung in die nächste Mulde.
+module detent_profile() {
+    polygon([for (k = [0:N-1], i = [0:1]) i == 0 ? P(DET_RV, k*SECT) : P(DET_RP, (k + 0.5)*SECT)]);
 }
 
 // =====================================================================
@@ -110,7 +117,8 @@ module wheel()  mirror([1,0,0]) wheel_r();
 module wheel_r() {
     difference() {
         union() {
-            linear_extrude(TR_H) wheel_profile();
+            linear_extrude(DET_H + EPS) detent_profile();
+            translate([0,0,DET_H]) linear_extrude(TR_H) wheel_profile();
             translate([0,0,-0.3]) cylinder(d = 14, h = 0.3 + EPS);       // Anlaufbund
             cylinder(d = SH_D, h = SH_TOP - WH_Z);                       // Welle
             // Passfeder nur oberhalb der Bodenplatte
@@ -122,7 +130,7 @@ module wheel_r() {
         translate([0,0,-0.3-EPS]) cylinder(d1 = 7.4, d2 = 6.4, h = 0.6);
         // Erleichterungen
         for (k = [0:5]) rotate(k*60 + 30) translate([0,0,-1])
-            linear_extrude(TR_H + 2) hull() {
+            linear_extrude(DET_H + TR_H + 2) hull() {
                 translate([14, 0]) circle(d = 7);
                 translate([31, 0]) circle(d = 13);
             }
@@ -143,8 +151,10 @@ module plate_outline() {
     union() {
         circle(r = 50, $fn = 96);                         // unter Schaltrad und Klinken
         hull() { translate([-40, 0]) circle(r = 10); translate([-62, 26]) square([14, 24]); translate(SCREWS[0]) circle(d = 12); }
+        hull() { translate(P(48, DET_A)) circle(r = 8); translate(P(80, DET_A)) circle(r = 8); }
         hull() { circle(r = 12); translate([40, -48]) square([36, 20]); }
         translate([40, RAIL_Y[0]]) square([36, RAIL_Y[1] - RAIL_Y[0] + 16]);
+        translate([60, REED_C[1] - 11]) square([22, 22]);           // Ablage Reed-Modul
         for (s = SCREWS) translate(s) circle(d = 12);
     }
 }
@@ -160,25 +170,40 @@ module plate_r() {
             // Führungsschienen links/rechts vom Schieber
             for (x = [[SL_X[0] - 2.0 - FIT, SL_X[0] - FIT], [SL_X[1] + FIT, SL_X[1] + 2.0 + FIT]])
                 translate([x[0], RAIL_Y[0], PL_TOP - EPS]) cube([x[1] - x[0], RAIL_Y[1] - RAIL_Y[0], -PL_TOP - 1.5]);
+            // Rahmen für das Reed-Modul KY-021 (ca. 15 x 19 mm, flach, Reed zur Taste hin)
+            translate([REED_C[0], REED_C[1], PL_TOP - EPS]) linear_extrude(1.6) difference() {
+                square([16 + 3, 20 + 3], center = true);
+                square([16, 20], center = true);
+                translate([-10, 0]) square([6, 12], center = true);     // Seite zur Taste offen
+            }
             // Federanschlag (ragt in das Fenster des Schiebers)
             translate([WIN_X[0] + 0.6, POST_Y[0], PL_TOP - EPS]) cube([WIN_X[1] - WIN_X[0] - 1.2, POST_Y[1] - POST_Y[0], -PL_TOP - 1.5]);
         }
-        // Freischnitt: die Sperrklinke steht frei in einem Schlitz und kann nach außen federn
-        translate([0,0,PL_TOP - PL_T - 1]) linear_extrude(PL_T + 2) offset(0.7) hull() {
-            fix_pawl_2d();
-            translate(F_ANCHOR) rotate(-14) translate(-F_ANCHOR) fix_pawl_2d();
-        }
         for (s = SCREWS) translate(s) translate([0,0,PL_TOP - PL_T - 1]) cylinder(d = 2.6, h = 20);
     }
-    // Sperrklinke (vom Druckbett an, nur am Sockel mit der Platte verbunden)
-    translate([0,0,PL_TOP - PL_T]) difference() {
-        linear_extrude(-PL_TOP + PL_T - 1.5) {
-            fix_pawl_2d();
-            translate(F_ANCHOR) translate([-7, -1]) square([8, 14]);
-        }
-        translate(SCREWS[0]) translate([0,0,-1]) cylinder(d = 2.6, h = 20);
+    // Führungskanal für den Rastbolzen (radial), Federanschlag außen, Brücke oben hält den Bolzen
+    rotate(DET_A) translate([0, 0, PL_TOP - EPS]) {
+        for (sy = [-1, 1]) translate([DET_RP + 1.4, sy*(PL_W/2 + 1) - 1, 0]) cube([DSPR_L + 8 + 6 - 1.4 + 2, 2, CH_H]);
+        translate([DET_RV + 6 + DSPR_L, -PL_W/2 - 2, 0]) cube([3, PL_W + 4, CH_H]);            // Federanschlag
+        translate([DET_RV + PL_L, -PL_W/2 - 2, CH_H - 1.6]) cube([DSPR_L - 8 + 6, PL_W + 4, 1.6]); // Brücke
     }
 }
+CH_H = DET_H + 1.6;          // Kanalhöhe über der Platte
+// Rastbolzen: Nase rund, hinten Bohrung für die Feder. Liegt flach gedruckt.
+module plunger_r(open = 0) {           // open = Auslenkung nach außen [mm]
+    rotate(DET_A) translate([DET_RV + open, 0, PL_TOP + 0.2]) difference() {
+        linear_extrude(DET_H - 0.4) intersection() {
+            union() {     // 90°-Keilnase (passt in die Mulde des Rastkranzes), Spitze R 0,6
+                translate([0.6*sqrt(2), 0]) offset(r = 0.6, $fn = 16) polygon([[0,0],[6,6],[6,-6]]);
+                translate([4, -PL_W/2 + 0.2]) square([PL_L - 4, PL_W - 0.4]);
+            }
+            translate([-1, -PL_W/2 + 0.2]) square([PL_L + 1, PL_W - 0.4]);
+        }
+        translate([6, 0, (DET_H - 0.4)/2]) rotate([0, 90, 0]) cylinder(d = 7.4, h = PL_L);   // Federbohrung (oben offen genügt)
+        translate([6, -3.7, (DET_H - 0.4)/2]) cube([PL_L, 7.4, 5]);
+    }
+}
+module plunger() mirror([1,0,0]) plunger_r();
 
 // =====================================================================
 //  SCHIEBER mit Tastenkappe und Schubklinke
@@ -192,12 +217,15 @@ module slider_r() {
         union() {
             linear_extrude(h) {
                 translate([SL_X[0], SL_FRONT - EPS]) square([SL_X[1] - SL_X[0], SL_REAR - SL_FRONT + EPS]);
-                push_pawl_2d();
                 translate(P_ANCHOR) translate([-1.2, -3]) square([3, 3]);
             }
+            // Schubklinke nur in Höhe des Sägezahnkranzes (über dem Rastkranz)
+            translate([0, 0, WH_Z + DET_H + 0.3 - SL_Z[0]]) linear_extrude(SL_Z[1] - (WH_Z + DET_H + 0.3)) push_pawl_2d();
         }
         // Federfenster: Feder liegt zwischen Fenster-Vorderkante und Federanschlag
         translate([WIN_X[0], POST_Y[0] - SPR_L, -1]) cube([WIN_X[1] - WIN_X[0], SPR_L + POST_Y[1] - POST_Y[0], h + 2]);
+        // Magnettasche (6 x 2 mm) an der Außenseite, für den Nachrüstsatz
+        translate([SL_X[1] - 2.2, MAG_Y, h/2]) rotate([0, 90, 0]) cylinder(d = 6.3, h = 3);
         // Federführung: Mulde für das Federende
         translate([mid(WIN_X[0], WIN_X[1]), POST_Y[0] - SPR_L + EPS, h/2]) rotate([90,0,0]) cylinder(d = 5, h = 3);
     }
@@ -319,6 +347,11 @@ module mechanism(press = 0) {          // Schaltwerk im Gehäuse-Bezug
     translate([0,0,Z0]) mirror([1,0,0]) {
         color([0.25, 0.55, 0.85]) plate_r();
         color([0.95, 0.75, 0.15]) translate([0,0,WH_Z]) rotate(rot) wheel_r();
+        phi = rot - floor(rot / SECT + 0.5) * SECT;              // Abstand zur nächsten Mulde
+        open = 0.86 * abs(phi);                                  // aus Simulation (ca. 0,86 mm/°)
+        color([0.3, 0.75, 0.35]) plunger_r(open);
+        color("silver") rotate(DET_A) translate([DET_RV + 6 + open, 0, PL_TOP + 0.2 + (DET_H - 0.4)/2])
+            rotate([0, 90, 0]) spring(DSPR_L - open, d = 6.6, w = 0.7, n = 9);
         color([0.85, 0.2, 0.2]) translate([0, press, 0]) slider_r();
         color("silver") translate([mid(WIN_X[0], WIN_X[1]), POST_Y[0] - SPR_L + press, mid(SL_Z[0], SL_Z[1])])
             rotate([-90,0,0]) spring(SPR_L - press);
@@ -345,6 +378,7 @@ else if (MPART == "carousel")  m_carousel();
 else if (MPART == "lid")       translate([0,0,LID_IN_H + 2]) rotate([180,0,0]) lid();
 else if (MPART == "wheel")     wheel();
 else if (MPART == "plate")     translate([0,0,-(PL_TOP - PL_T)]) plate();
+else if (MPART == "plunger")   translate([0,0,-(PL_TOP + 0.2)]) plunger();
 else if (MPART == "slider")    translate([0,0,SL_Z[1]]) rotate([180,0,0]) slider();   // Oberseite aufs Bett
 else if (MPART == "assembly")  m_assembly(0);
 else if (MPART == "exploded")  m_assembly(40);
