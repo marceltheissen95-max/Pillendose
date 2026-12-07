@@ -56,6 +56,12 @@ SL_REAR = -40;                            // Ende Schieberkörper (Ruhe)
 CAP     = [20, 6, -16];                   // Tastenkappe: Breite, Dicke, Unterkante (z)
 SCREWS  = [[-58, 44], [70, -36], [70, -104]];   // Träger an Bodenplatte (M3x10 Senkkopf)
 
+/* [Nachrüstsatz Erinnerung: Ausbrechfenster im Gehäuse] */
+KO_DISP_X = 50;    // Display-Fenster (rechts neben der Glas-Nische)
+KO_ENC_X  = 85;    // Drehgeber
+KO_GAP    = 0.5;   // Trennfuge rund um die Ausbrechteile
+KO_TAB    = 1.6;   // Breite der Haltestege (mit Seitenschneider/Cutter durchtrennen)
+
 function P(r, a)  = [r*cos(a), r*sin(a)];
 function mid(a, b) = (a + b) / 2;
 
@@ -267,10 +273,42 @@ module m_base() {
         for (sx = [-1,1], sy = [-1,1])
             translate([sx*post_xy, sy*post_xy, H - 16]) cylinder(d = 2.6, h = 20);
         glass_bay_void();
+        // Ausbrechfenster für den Nachrüstsatz (bleiben ohne Elektronik geschlossen)
+        knockouts();
+        // Schallschlitze für den Summer (seitlich, stören auch ohne Elektronik nicht)
+        for (i = [-2:2]) translate([W/2 - WALL - 1, i*7 + 20, 20]) cube([WALL + 2, 3, 22]);
         // Tastenschlitz: nach oben offen, damit das vormontierte Schaltwerk von oben eingesetzt
         // werden kann; oben deckt der Deckelrand den Schlitz ab
         mirror([1,0,0]) translate([SL_X[0] - 0.6, -W/2 - 1, Z0 + SL_Z[0] - 0.4]) cube([SL_X[1] - SL_X[0] + 1.2, WALL + 2, 20]);
     }
+}
+
+// Ausbrechteil: Fuge rundum, an 4 Stegen gehalten
+module ko_rect(w, h) {
+    difference() {
+        square([w + 2*KO_GAP, h + 2*KO_GAP], center = true);
+        square([w, h], center = true);
+        for (r = [0, 90]) rotate(r) square([KO_TAB, max(w, h) + 4], center = true);
+    }
+}
+module ko_round(d) {
+    difference() {
+        circle(d = d + 2*KO_GAP, $fn = 48);
+        circle(d = d, $fn = 48);
+        for (r = [0, 90]) rotate(r) square([KO_TAB, d + 4], center = true);
+    }
+}
+module knockouts() {
+    // vorne: Display 25 x 14 mm, Drehgeber Ø 7,5 mm (wie v0.6)
+    translate([KO_DISP_X, -W/2 - 1, UI_Z]) rotate([-90,0,0]) linear_extrude(WALL + 2) ko_rect(25, 14);
+    translate([KO_ENC_X,  -W/2 - 1, UI_Z]) rotate([-90,0,0]) linear_extrude(WALL + 2) ko_round(7.5);
+    // hinten: USB-C-Langloch wie v0.6
+    translate([0, W/2 - WALL - 1, 19]) rotate([-90,0,0]) linear_extrude(WALL + 2)
+        difference() {
+            offset(2 + KO_GAP) square([10, 14], center = true);
+            offset(2) square([10, 14], center = true);
+            for (r = [0, 90]) rotate(r) square([KO_TAB, 30], center = true);
+        }
 }
 
 // =====================================================================
