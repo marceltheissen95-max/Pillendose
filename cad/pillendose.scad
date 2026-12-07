@@ -1,5 +1,5 @@
 // =====================================================================
-//  Pillendose v0.1  –  automatischer Tablettenspender (Karussell-Prinzip)
+//  Pillendose v0.2  –  automatischer Tablettenspender (Karussell-Prinzip)
 //  Parametrisch, für FDM-3D-Druck (PETG empfohlen, Deckel transparent)
 //
 //  Teile (Auswahl über PART):
@@ -18,7 +18,7 @@ PART = "exploded";
 
 /* [Hauptmaße] */
 N        = 29;    // Sektoren gesamt (28 Fächer + 1 Blindfach)
-W        = 156;   // Außenmaß Gehäuse (quadratisch) [mm]
+W        = 190;   // Außenmaß Gehäuse (quadratisch) [mm]
 CR       = 18;    // Eckradius
 H        = 70;    // Höhe Unterteil
 WALL     = 2.4;   // Wandstärke
@@ -26,10 +26,10 @@ FLOOR    = 2;     // Bodenstärke
 DECK_T   = 3;     // Stärke Bodenplatte
 
 /* [Karussell] */
-R_IN     = 28;    // Innenradius Fächerring
-R_OUT    = 66;    // Außenradius Fächerring
-R_FLANGE = 73;    // Außenradius Nummernkranz
-POCKET_H = 26;    // Fachhöhe
+R_IN     = 54;    // Innenradius Fächerring (v0.1: 28)
+R_OUT    = 84;    // Außenradius Fächerring (v0.1: 66)
+R_FLANGE = 90;    // Außenradius Nummernkranz
+POCKET_H = 32;    // Fachhöhe (v0.1: 26)
 RIB      = 1.2;   // Trennwandstärke
 GAP      = 0.8;   // Luft Karussell <-> Bodenplatte
 
@@ -45,8 +45,9 @@ MAG_D    = 6.3;   // Neodym-Magnet 6x2 mm
 MAG_H    = 2.2;
 MAG_R    = 21;    // Radius Magnet / Hallsensor
 CUP_W    = 48;
-CUP_D    = 44;
+CUP_D    = 48;
 CUP_H    = 30;
+UI_X     = 55;    // Abstand Display/Drehknopf von der Mitte
 
 $fn = 64;
 EPS = 0.01;
@@ -72,15 +73,16 @@ module ring(r1, r2, h) {
 }
 
 // Auswurföffnung (etwas kleiner als ein Fach)
-HOLE_R1 = R_IN + 4;
+// so groß wie möglich: Nachbarfächer bleiben in Ruhe trotzdem geschlossen
+HOLE_R1 = R_IN + 2;
 HOLE_R2 = R_OUT - 2;
-HOLE_A  = SECT/2 - 1.8;
+HOLE_A  = SECT/2 - (RIB/2) / (PI*HOLE_R1/180) - 0.5;   // halbe Rippe + 0,5° Rand
 module drop_hole(h) {
     wedge(HOLE_R1, HOLE_R2, FRONT - HOLE_A, FRONT + HOLE_A, h);
 }
 
 // Fallschacht-Querschnitt (umschließt das Loch)
-DUCT_X  = 12;
+DUCT_X  = 13;
 DUCT_Y1 = -(HOLE_R2 + 2);
 DUCT_Y2 = -(HOLE_R1 - 2);
 
@@ -113,11 +115,11 @@ module base() {
         // Schubladenöffnung vorne
         translate([-(CUP_W/2 + 1), -W/2 - 1, FLOOR]) cube([CUP_W + 2, WALL + 2, CUP_H + 1.5]);
         // Display-Fenster (0,96" OLED, sichtbarer Bereich ca. 25 x 14 mm)
-        translate([-40 - 12.5, -W/2 - 1, 52 - 7]) cube([25, WALL + 2, 14]);
+        translate([-UI_X - 12.5, -W/2 - 1, 52 - 7]) cube([25, WALL + 2, 14]);
         // Drehgeber KY-040 (Gewindehals M7)
-        translate([40, -W/2 - 1, 52]) rotate([-90,0,0]) cylinder(d = 7.5, h = WALL + 2);
+        translate([UI_X, -W/2 - 1, 52]) rotate([-90,0,0]) cylinder(d = 7.5, h = WALL + 2);
         // Status-LED 5 mm
-        translate([-40, -W/2 - 1, 38]) rotate([-90,0,0]) cylinder(d = 5.2, h = WALL + 2);
+        translate([-UI_X, -W/2 - 1, 38]) rotate([-90,0,0]) cylinder(d = 5.2, h = WALL + 2);
         // USB-C-Durchführung hinten (Arduino Nano USB-C)
         translate([0, W/2 - WALL - 1, 14]) rotate([-90,0,0])
             linear_extrude(WALL + 2) offset(1.5) square([11, 5], center = true);
@@ -174,8 +176,12 @@ module carousel() {
     hub_h = SHAFT_LEN + 3;
     difference() {
         union() {
-            // Nabenscheibe
-            cylinder(r = R_IN + RIB, h = 3, $fn = 128);
+            // Nabenscheibe (mit Aussparungen, spart Material)
+            difference() {
+                cylinder(r = R_IN + RIB, h = 3, $fn = 128);
+                for (k = [1:5]) rotate(FRONT + k * 60)
+                    translate([0,0,-1]) wedge(14, R_IN - 5, -22, 22, 5);
+            }
             // Nabe
             cylinder(d = 14, h = hub_h);
             // Griff zum Abnehmen
@@ -205,7 +211,7 @@ module carousel() {
         for (i = [1:N-1]) rotate(FRONT + i * SECT)
             translate([(R_OUT + R_FLANGE)/2 + 0.8, 0, POCKET_H - 0.6])
                 rotate(90) linear_extrude(1)
-                    text(str(i), size = 3.6, halign = "center", valign = "center",
+                    text(str(i), size = 4, halign = "center", valign = "center",
                          font = "Liberation Sans:style=Bold");
         // Startmarke am Blindfach
         rotate(FRONT) translate([(R_OUT + R_FLANGE)/2 + 0.8, 0, POCKET_H - 0.6])
@@ -278,6 +284,23 @@ module assembly(ex = 0) {
     color("dimgray") translate([0, -W/2 - ex*0.8, FLOOR]) cup();
 }
 
+// =====================================================================
+//  Passprobe: 1 Fach mit 2x Kapsel Gr. 00, 1x Fischöl-Softgel, 2x Tablette
+// =====================================================================
+module capsule(d, l) { hull() { for (s = [-1,1]) translate([s*(l/2 - d/2), 0, 0]) sphere(d = d, $fn = 24); } }
+module fitcheck() {
+    a = FRONT + SECT;                             // Fach 1
+    color("orange", 0.45) intersection() {        // nur Fach 0..2 zeigen
+        carousel();
+        translate([0,0,-1]) wedge(R_IN - 2, R_FLANGE + 1, a - 1.5*SECT, a + 1.5*SECT, POCKET_H + 5);
+    }
+    color("red")    rotate(a + 1.5) translate([R_IN + 3 + 23.3/2, 0, 4.3]) capsule(8.5, 23.3);
+    color("red")    rotate(a - 1.0) translate([R_OUT - 2 - 23.3/2, 0, 13]) rotate([0,8,0]) capsule(8.5, 23.3);
+    color("yellow") rotate(a + 0.5) translate([R_IN + 3 + 12.5, 0, 22]) rotate([0,-10,0]) scale([1,0.4/0.4,1]) capsule(9.5, 25);
+    color("white")  rotate(a - 2) translate([R_OUT - 9, 0, 28]) cylinder(d = 10, h = 4, $fn = 32);
+    color("white")  rotate(a + 2.5) translate([R_IN + 6, 0, 28]) cylinder(d = 8, h = 3.5, $fn = 32);
+}
+
 // ---------------------------------------------------------------------
 if (PART == "base")          base();
 else if (PART == "deck")     translate([0,0,DECK_T]) rotate([180,0,0]) deck();   // Druckorientierung
@@ -286,3 +309,4 @@ else if (PART == "lid")      translate([0,0,LID_IN_H + 2]) rotate([180,0,0]) lid
 else if (PART == "cup")      cup();
 else if (PART == "assembly") assembly(0);
 else if (PART == "exploded") assembly(40);
+else if (PART == "fitcheck") fitcheck();

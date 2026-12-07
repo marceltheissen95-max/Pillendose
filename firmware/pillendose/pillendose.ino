@@ -1,5 +1,5 @@
 /*
-  Pillendose v0.1 – Firmware-Entwurf
+  Pillendose v0.2 – Firmware-Entwurf
   ---------------------------------------------------------------
   Hardware (alles Standard-Module, z. B. AliExpress):
     Arduino Nano (ATmega328P, USB-C)     – Steuerung + Stromversorgung 5 V
@@ -185,8 +185,10 @@ void dispense(const DateTime &now) {
   }
   cfg.pocket++;
   moveTo(pocketSteps(cfg.pocket));
-  // kleines Rütteln, damit festsitzende Tabletten fallen
-  for (uint8_t i = 0; i < 2; i++) { moveTo(motorPos + 25); moveTo(motorPos - 25); }
+  // kleines Rütteln, damit festsitzende Tabletten fallen. Nur RÜCKWÄRTS
+  // auslenken: vorwärts würde das nächste (volle) Fach über das Loch schieben.
+  long target = motorPos;
+  for (uint8_t i = 0; i < 3; i++) { moveTo(target - 30); moveTo(target); }
   cfg.lastDose = minuteStamp(now);
   saveCfg();
   alarmActive = true; alarmStart = millis();

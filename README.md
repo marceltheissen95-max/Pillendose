@@ -1,4 +1,4 @@
-# Pillendose – automatischer Tablettenspender (Entwurf v0.1)
+# Pillendose – automatischer Tablettenspender (Entwurf v0.2)
 
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
 ein Fach in eine Schublade aus, piept und blinkt, bis die Einnahme per Knopfdruck bestätigt wird.
@@ -27,8 +27,31 @@ Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, k
 4. Die **Uhr (DS3231 mit Knopfzelle)** läuft auch ohne Strom weiter; Fachzähler und Zeiten liegen im EEPROM.
 5. **Deckel** (transparent gedruckt) hält die Tabletten in den Fächern und zeigt den Restbestand.
 
-Fachgröße: ca. 8–9 cm³ (radial 37 mm, außen 14 mm breit, 26 mm hoch), reicht für mehrere Tabletten/Kapseln pro Einnahme.
-Außenmaß: 156 × 156 × ca. 105 mm.
+Außenmaß: 190 × 190 × ca. 115 mm.
+
+## Welche Tabletten passen? (Auslegung: mindestens 5 Stück pro Fach)
+
+Jedes Fach: **13 cm³**, 30 mm lang (radial), 10,5 mm breit innen bis 17 mm außen, 32 mm hoch.
+Das Auswurfloch ist 26 mm lang und 10–14,6 mm breit, also so groß wie möglich, ohne dass das Nachbarfach mit aufgeht.
+
+| Tablettenart | Typische Größe | passt? |
+|---|---|---|
+| Kleine runde Tablette | Ø 6–8 mm | ja, 10+ Stück |
+| Normale Tablette / Vitamin D, Zink | Ø 8–10 mm | ja |
+| Oblong-Tablette (Multivitamin, Magnesium) | 20 × 9 mm | ja, liegt längs |
+| Kapsel Größe 0 | 21,7 × 7,6 mm | ja |
+| **Kapsel Größe 00** (typisch für NEM) | 23,3 × 8,5 mm | **ja, liegt längs im Fach** |
+| Fischöl-Softgel 1000 mg | ca. 25 × 10 mm | ja, liegt längs |
+| Kapsel Größe 000 | 26,1 × 9,9 mm | passt, fällt aber nur gut, wenn sie längs liegt → Grenzfall |
+
+**Faustregel pro Fach:** 3 große Kapseln (00 / Softgel) + 2–4 normale Tabletten, oder 8–10 normale Tabletten.
+Reicht das bei 5 großen Kapseln pro Einnahme nicht, einfach 2 Einnahmezeiten im Abstand von 1 Minute einstellen
+(dann 2 Fächer pro Einnahme, 14 Tage Reichweite).
+
+![Passprobe](docs/img/passprobe.png)
+
+*v0.1 war mit 8,7 cm³ und nur 5 mm Breite innen zu klein für Kapseln Größe 00; deshalb wurde in v0.2 der Fächerring
+nach außen verlegt (Radius 54–84 mm statt 29–66 mm).*
 
 ## Bedienung (nur ein Drehknopf)
 
@@ -76,13 +99,13 @@ Fertige STL: [`cad/stl/`](cad/stl/).
 
 | Teil | Material | Hinweis | Volumen (massiv) |
 |---|---|---|---|
-| `base` Gehäuse | PETG/PLA | Boden auf dem Druckbett, keine Stützen | 147 cm³ |
-| `deck` Bodenplatte + Fallschacht | PETG | kopfüber drucken (STL ist schon gedreht) | 73 cm³ |
-| `carousel` Karussell | **PETG** | Unterseite aufs Bett, 0,2 mm Schichten, Nummern oben | 72 cm³ |
-| `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 90 cm³ |
-| `cup` Schublade | PETG | | 16 cm³ |
+| `base` Gehäuse | PETG/PLA | Boden auf dem Druckbett, keine Stützen | 197 cm³ |
+| `deck` Bodenplatte + Fallschacht | PETG | kopfüber drucken (STL ist schon gedreht) | 107 cm³ |
+| `carousel` Karussell | **PETG** | Unterseite aufs Bett, 0,2 mm Schichten, Nummern oben | 97 cm³ |
+| `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 134 cm³ |
+| `cup` Schublade | PETG | | 17 cm³ |
 
-Bei 15–20 % Füllung ca. 220–260 g Filament. Bauraum ≥ 160 × 160 mm (z. B. Bambu A1 mini knapp, A1/P1/Prusa MK4 problemlos).
+Bei 15–20 % Füllung ca. 300–350 g Filament. Bauraum ≥ 195 × 195 mm (Bambu A1/P1/X1, Prusa MK4, Ender 3 passen; A1 mini nicht).
 
 ## Zusammenbau (ca. 20 Minuten)
 
