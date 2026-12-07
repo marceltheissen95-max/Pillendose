@@ -11,7 +11,6 @@ module ibase()     import(str(RAW, "base.stl"));
 module ideck()     import(str(RAW, "deck.stl"));
 module icarousel() import(str(RAW, "carousel.stl"));
 module ilid()      import(str(RAW, "lid.stl"));
-module icup()      import(str(RAW, "cup.stl"));
 
 NEW  = [1.0, 0.45, 0.10];  // neu hinzukommendes Teil
 OLD  = [0.86, 0.86, 0.86]; // bereits montiert
@@ -71,10 +70,9 @@ module electronics(n = 9) {
 
 if (STEP == "parts") {
     color(OLD) ibase();
-    color(OLD) translate([215, 0, 0]) ideck();
-    color(NEW) translate([420, 0, 0]) icarousel();
-    color([0.75, 0.88, 0.95]) translate([0, 215, 0]) ilid();
-    color(OLD) translate([215, 190, 0]) icup();
+    color(OLD) translate([265, 0, 0]) ideck();
+    color(NEW) translate([520, 0, 0]) icarousel();
+    color([0.75, 0.88, 0.95]) translate([0, 265, 0]) ilid();
 }
 else if (STEP == "s1") {               // Magnet ins Karussell
     color(OLD) rotate([180,0,0]) icarousel();
@@ -144,23 +142,15 @@ else if (STEP == "s10") {              // Karussell aufstecken
     color(NEW) translate([0, 0, H + GAP + 60]) icarousel();
     arrow([0, -R_OUT - 20, H + 110], [0, -R_OUT - 20, H + 20]);
 }
-else if (STEP == "s11") {              // Schublade einschieben
-    color(OLD) ibase(); color(OLD) translate([0, 0, H - DECK_T]) ideck();
-    color(OLD) translate([0, 0, H + GAP]) icarousel();
-    color(NEW) translate([0, -W/2 - 60, FLOOR]) icup();
-    arrow([0, -W/2 - 75, FLOOR + 15], [0, -W/2 - 25, FLOOR + 15], 3.2);
-}
 else if (STEP == "s12") {              // Deckel aufsetzen
     color(OLD) ibase(); color(OLD) translate([0, 0, H - DECK_T]) ideck();
     color(OLD) translate([0, 0, H + GAP]) icarousel();
-    color(OLD) translate([0, -W/2, FLOOR]) icup();
     color([0.75, 0.88, 0.95]) translate([0, 0, H + 70]) ilid();
     arrow([W/2 + 15, 0, H + 130], [W/2 + 15, 0, H + 40], 3.2);
 }
 else if (STEP == "done") {
     color(OLD) ibase(); color(OLD) translate([0, 0, H - DECK_T]) ideck();
     color(NEW) translate([0, 0, H + GAP]) icarousel();
-    color(OLD) translate([0, -W/2, FLOOR]) icup();
     color([0.75, 0.88, 0.95], 0.4) translate([0, 0, H]) ilid();
     color(DARK) translate([ UI_X, -W/2 - 2, 52]) rotate([90,0,0]) knob();
 }

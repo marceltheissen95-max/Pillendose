@@ -1,7 +1,7 @@
-# Pillendose – automatischer Tablettenspender (Entwurf v0.4)
+# Pillendose – automatischer Tablettenspender (Entwurf v0.5)
 
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
-ein Fach in eine Schublade aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
+ein Fach in eine offene Mulde vorne aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
 Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, kein Bluetooth**.
 
 | Einnahmen pro Tag | Reichweite einer Füllung |
@@ -20,19 +20,20 @@ Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, k
 1. **Karussell** (orange) mit 29 Sektoren: 28 Fächer ohne Boden + 1 Blindfach mit Boden (Startposition).
    Die Fächer stehen auf der **Bodenplatte**, die nur an einer Stelle vorne ein Loch hat.
 2. Ein **28BYJ-48 Schrittmotor** (unter der Bodenplatte) dreht das Karussell zur Einnahmezeit um genau ein Fach weiter.
-   Das Fach über dem Loch leert sich durch einen **Fallschacht** in die **Schublade** vorne.
+   Das Fach über dem Loch leert sich direkt in die **offene Ausgabemulde** vorne: ein schräger Boden (ca. 30°)
+   lässt die Tabletten nach vorn rutschen, ein Rand hält sie dort. Keine Schublade, nichts kann verhaken.
 3. Ein **Magnet** im Karussell und ein **Hallsensor** in der Bodenplatte markieren die Nullposition.
    Nach Stromausfall fährt das Gerät **rückwärts** auf Null und dann zum gespeicherten Fach,
    sodass nur bereits geleerte Fächer über das Loch laufen.
 4. Die **Uhr (DS3231 mit Knopfzelle)** läuft auch ohne Strom weiter; Fachzähler und Zeiten liegen im EEPROM.
 5. **Deckel** (transparent gedruckt) hält die Tabletten in den Fächern und zeigt den Restbestand.
 
-Außenmaß: 190 × 190 × ca. 115 mm.
+Außenmaß: 240 × 240 × ca. 120 mm.
 
 ## Welche Tabletten passen? (Auslegung: mindestens 5 Stück pro Fach)
 
-Jedes Fach: **13 cm³**, 30 mm lang (radial), 10,5 mm breit innen bis 17 mm außen, 32 mm hoch.
-Das Auswurfloch ist 26 mm lang und 10–14,6 mm breit, also so groß wie möglich, ohne dass das Nachbarfach mit aufgeht.
+Jedes Fach: **35 cm³** (v0.4: 13 cm³), 54 mm lang (radial), 10,5 mm breit innen bis 22 mm außen, 40 mm hoch.
+Das Auswurfloch ist 50 mm lang und 10–19 mm breit, also so groß wie möglich, ohne dass das Nachbarfach mit aufgeht.
 
 | Tablettenart | Typische Größe | passt? |
 |---|---|---|
@@ -44,14 +45,11 @@ Das Auswurfloch ist 26 mm lang und 10–14,6 mm breit, also so groß wie möglic
 | Fischöl-Softgel 1000 mg | ca. 25 × 10 mm | ja, liegt längs |
 | Kapsel Größe 000 | 26,1 × 9,9 mm | passt, fällt aber nur gut, wenn sie längs liegt → Grenzfall |
 
-**Faustregel pro Fach:** 3 große Kapseln (00 / Softgel) + 2–4 normale Tabletten, oder 8–10 normale Tabletten.
-Reicht das bei 5 großen Kapseln pro Einnahme nicht, einfach 2 Einnahmezeiten im Abstand von 1 Minute einstellen
-(dann 2 Fächer pro Einnahme, 14 Tage Reichweite).
-
-![Passprobe](docs/img/passprobe.png)
+**Faustregel pro Fach (geschätzt, noch nicht mit echten Tabletten getestet):** etwa 8–10 große Kapseln (00 / Softgel)
+oder 30+ normale Tabletten, gemischt z. B. 5 große Kapseln + 10 kleine Tabletten.
 
 *v0.1 war mit 8,7 cm³ und nur 5 mm Breite innen zu klein für Kapseln Größe 00; deshalb wurde in v0.2 der Fächerring
-nach außen verlegt (Radius 54–84 mm statt 29–66 mm).*
+nach außen verlegt (Radius 54–84 mm statt 29–66 mm). v0.5 nutzt das A1-Druckbett fast voll aus: Fächerring bis Radius 108 mm, 40 mm hoch.*
 
 ## Bedienung (nur ein Drehknopf)
 
@@ -108,16 +106,15 @@ Fertige STL: [`cad/stl/`](cad/stl/).
 
 | Teil | Material | Hinweis | Volumen (massiv) |
 |---|---|---|---|
-| `base` Gehäuse | PETG/PLA | Boden auf dem Druckbett, keine Stützen | 197 cm³ |
-| `deck` Bodenplatte + Fallschacht | PETG | kopfüber drucken (STL ist schon gedreht) | 107 cm³ |
-| `carousel` Karussell | **PETG** | Unterseite aufs Bett, 0,2 mm Schichten, Nummern oben | 97 cm³ |
-| `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 134 cm³ |
-| `cup` Schublade | PETG | | 17 cm³ |
+| `base` Gehäuse mit Ausgabemulde | PETG/PLA | Boden auf dem Druckbett, keine Stützen (Öffnung ist spitzbogig) | 350 cm³ |
+| `deck` Bodenplatte mit Gleitring | PETG | Oberseite nach oben | 163 cm³ |
+| `carousel` Karussell (Ø 228 mm) | **PETG** | Unterseite aufs Bett, 0,2 mm Schichten, Nummern oben | 161 cm³ |
+| `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 212 cm³ |
 
-Bei 15–20 % Füllung ca. 300–350 g Filament.
+Bei 15–20 % Füllung ca. 450–550 g Filament (eine 1-kg-Rolle reicht).
 
-**Zieldrucker Bambu Lab A1** (256 × 256 × 256 mm): Das größte Teil ist 190 × 190 × 70 mm, alle Teile passen einzeln
-mit reichlich Rand. Das SCAD-Modell bricht mit einer Fehlermeldung ab, falls Parameteränderungen das A1-Bett überschreiten.
+**Zieldrucker Bambu Lab A1** (256 × 256 × 256 mm): Das größte Teil ist 240 × 240 × 70 mm, alle Teile passen einzeln
+mit 8 mm Rand. Das SCAD-Modell bricht mit einer Fehlermeldung ab, falls Parameteränderungen das A1-Bett überschreiten.
 Empfehlung für Bambu Studio: Profil „Bambu PETG HF“ auf der texturierten PEI-Platte, 0,4-mm-Düse, 0,20 mm Schichthöhe,
 3 Wände, 15 % Gyroid. Den Deckel in transparentem PETG mit 100 % Füllung drucken, das gibt die klarste Optik.
 Der A1 mini (180 mm) ist zu klein.
@@ -132,7 +129,7 @@ Bildanleitung zum Ausdrucken: [`docs/anleitung/Pillendose-Bauanleitung.pdf`](doc
 3. Motor mit 2 Schrauben unter die Bodenplatte schrauben (Welle nach oben durch das Mittelloch).
 4. Nano ins I/O-Shield stecken, das Shield mit doppelseitigem Schaumklebeband auf den Boden kleben, USB-C zum Langloch in der Rückwand. Die übrigen Module ebenfalls kleben. Drehgeber mit seiner Mutter in der Front verschrauben, OLED von innen ins Fenster kleben. Feste Halter folgen, sobald die echten Module zum Nachmessen da sind.
 5. Kabel nach Steckplan stecken, Firmware per USB aufspielen.
-6. Bodenplatte mit 4 Schrauben aufs Gehäuse, Karussell auf die Welle stecken, Schublade rein, Deckel drauf.
+6. Bodenplatte mit 4 Schrauben aufs Gehäuse, Karussell auf die Welle stecken, Deckel drauf.
 7. Menü → *Null justieren*: Blindfach mittig über das Loch drehen, bestätigen. Fertig.
 
 ## Firmware
@@ -159,7 +156,8 @@ von den Regeln für Elektrogeräte und ggf. Medizinprodukte. Das hängt vom Ger�
 ## Nächste Schritte
 
 - [ ] Elektronik bestellen, Maße der realen Module nachmessen (Halter für Nano, ULN2003, RTC in v0.2)
-- [ ] Probedruck Karussell + Bodenplatte: Laufverhalten, Spaltmaß (0,8 mm), Hängenbleiben großer Kapseln
+- [ ] Probedruck Karussell + Bodenplatte: Laufverhalten, Spaltmaß (0,8 mm), Kippen des großen Karussells (Gleitring), Hängenbleiben großer Kapseln
+- [ ] Probe Ausgabemulde: rutschen flache Tabletten bei 30° zuverlässig nach vorn, springt nichts über den Rand?
 - [ ] Fusion-360-Modell aufbauen (dieses OpenSCAD-Modell dient als Maßvorlage)
 - [ ] Optional: Deckel abschließbar / Kindersicherung, Batteriebetrieb (Pro Mini + Sleep)
 

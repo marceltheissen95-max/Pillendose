@@ -1,13 +1,12 @@
 // =====================================================================
-//  Pillendose v0.4  –  automatischer Tablettenspender (Karussell-Prinzip)
+//  Pillendose v0.5  –  automatischer Tablettenspender (Karussell-Prinzip)
 //  Parametrisch, für FDM-3D-Druck (PETG empfohlen, Deckel transparent)
 //
 //  Teile (Auswahl über PART):
-//    "base"     Gehäuseunterteil mit Elektronikraum, Fallschacht, Schublade
-//    "deck"     Bodenplatte mit Auswurfloch, Motor- und Sensorhalter
+//    "base"     Gehäuseunterteil mit Elektronikraum und offener Ausgabemulde
+//    "deck"     Bodenplatte mit Auswurfloch, Gleitring, Motor- und Sensorhalter
 //    "carousel" Drehteller mit N Fächern (1 Blindfach = Startposition)
 //    "lid"      Deckel (transparent drucken -> Restbestand sichtbar)
-//    "cup"      Auffangschublade
 //    "assembly" Zusammenbau (nur Ansicht)
 //    "exploded" Explosionsansicht (nur Ansicht)
 //
@@ -18,7 +17,7 @@ PART = "exploded";
 
 /* [Hauptmaße] */
 N        = 29;    // Sektoren gesamt (28 Fächer + 1 Blindfach)
-W        = 190;   // Außenmaß Gehäuse (quadratisch) [mm]
+W        = 240;   // Außenmaß Gehäuse (quadratisch) [mm]
 CR       = 18;    // Eckradius
 H        = 70;    // Höhe Unterteil
 WALL     = 2.4;   // Wandstärke
@@ -27,9 +26,9 @@ DECK_T   = 3;     // Stärke Bodenplatte
 
 /* [Karussell] */
 R_IN     = 54;    // Innenradius Fächerring (v0.1: 28)
-R_OUT    = 84;    // Außenradius Fächerring (v0.1: 66)
-R_FLANGE = 90;    // Außenradius Nummernkranz
-POCKET_H = 32;    // Fachhöhe (v0.1: 26)
+R_OUT    = 108;   // Außenradius Fächerring (v0.2: 84)
+R_FLANGE = 114;    // Außenradius Nummernkranz
+POCKET_H = 40;    // Fachhöhe (v0.2: 32)
 RIB      = 1.2;   // Trennwandstärke
 GAP      = 0.8;   // Luft Karussell <-> Bodenplatte
 
@@ -44,10 +43,14 @@ SHAFT_LEN   = 7;     // Bohrungstiefe im Karussell
 MAG_D    = 6.3;   // Neodym-Magnet 6x2 mm
 MAG_H    = 2.2;
 MAG_R    = 21;    // Radius Magnet / Hallsensor
-CUP_W    = 48;
-CUP_D    = 48;
-CUP_H    = 30;
-UI_X     = 55;    // Abstand Display/Drehknopf von der Mitte
+// Offene Ausgabemulde vorne (ersetzt die Schublade aus v0.1-v0.4)
+BAY_W     = 72;    // lichte Breite
+BAY_BACK  = -42;   // Rückwand (y), hinter dem Auswurfloch
+BAY_FB    = 36;    // Bodenhöhe hinten (ca. 30° Gefälle, Tabletten rutschen auch auf PETG)
+BAY_FF    = 4;     // Bodenhöhe vorne (Mulde)
+BAY_LIP   = 12;    // Oberkante Rand vorne (hält die Tabletten)
+BAY_TOP   = 58;    // Scheitel der Öffnung (spitzbogig, ohne Stützen druckbar)
+UI_X     = 75;    // Abstand Display/Drehknopf von der Mitte
 
 $fn = 64;
 
@@ -86,10 +89,6 @@ module drop_hole(h) {
     wedge(HOLE_R1, HOLE_R2, FRONT - HOLE_A, FRONT + HOLE_A, h);
 }
 
-// Fallschacht-Querschnitt (umschließt das Loch)
-DUCT_X  = 13;
-DUCT_Y1 = -(HOLE_R2 + 2);
-DUCT_Y2 = -(HOLE_R1 - 2);
 
 // =====================================================================
 //  GEHÄUSE-UNTERTEIL
@@ -110,15 +109,22 @@ module base() {
             // Eck-Dome für Deck-Schrauben (M3 x 10, selbstschneidend)
             for (sx = [-1,1], sy = [-1,1])
                 translate([sx*post_xy, sy*post_xy, 0]) cylinder(d = 9, h = H - DECK_T);
-            // Führungsschienen Schublade
+            // Ausgabemulde: Seitenwände + Rückwand bis unter die Bodenplatte
             for (sx = [-1,1])
-                translate([sx*(CUP_W/2 + 1.6) - 0.8, -W/2, 0]) cube([1.6, CUP_D + 6, FLOOR + 4]);
+                translate([sx*(BAY_W/2 + 0.8) - 0.8, -W/2 + 1, 0]) cube([1.6, W/2 + BAY_BACK, H - DECK_T]);
+            translate([-BAY_W/2 - 1.6, BAY_BACK, 0]) cube([BAY_W + 3.2, 1.6, H - DECK_T]);
+            // schräger Boden (vollflächig, Tabletten rutschen nach vorn) + Mulde + Rand
+            rotate([90,0,90]) translate([0,0,-BAY_W/2 - EPS]) linear_extrude(BAY_W + 2*EPS)
+                polygon([[-W/2 + 1, 0], [BAY_BACK, 0], [BAY_BACK, BAY_FB],
+                         [-W/2 + 22, BAY_FF], [-W/2 + 8, BAY_FF], [-W/2 + 1, BAY_LIP], [-W/2 + 1, 0]]);
         }
         // Schraubenlöcher in den Domen
         for (sx = [-1,1], sy = [-1,1])
             translate([sx*post_xy, sy*post_xy, H - 16]) cylinder(d = 2.6, h = 20);
-        // Schubladenöffnung vorne
-        translate([-(CUP_W/2 + 1), -W/2 - 1, FLOOR]) cube([CUP_W + 2, WALL + 2, CUP_H + 1.5]);
+        // Öffnung der Ausgabemulde vorne: senkrecht, dann 45° zum Scheitel (stützenfrei)
+        translate([0, -W/2 + 3, 0]) rotate([90,0,0]) linear_extrude(WALL + 4)
+            polygon([[-BAY_W/2, BAY_LIP], [BAY_W/2, BAY_LIP], [BAY_W/2, BAY_TOP - BAY_W/2 + 8],
+                     [8, BAY_TOP], [-8, BAY_TOP], [-BAY_W/2, BAY_TOP - BAY_W/2 + 8]]);
         // Display-Fenster (0,96" OLED, sichtbarer Bereich ca. 25 x 14 mm)
         translate([-UI_X - 12.5, -W/2 - 1, 52 - 7]) cube([25, WALL + 2, 14]);
         // Drehgeber KY-040 (Gewindehals M7)
@@ -141,10 +147,8 @@ module deck() {
     difference() {
         union() {
             rbox(W - 2*WALL - 0.6, W - 2*WALL - 0.6, DECK_T, CR - WALL);
-            // Fallschacht nach unten (Deck wird kopfüber gedruckt, Schacht wächst nach oben)
-            duct_h = H - DECK_T - CUP_H - 5;
-            translate([-DUCT_X - 1.6, DUCT_Y1 - 1.6, -duct_h])
-                cube([2*DUCT_X + 3.2, DUCT_Y2 - DUCT_Y1 + 3.2, duct_h + EPS]);
+            // Gleitring unter dem Karussellrand (stützt das große Karussell gegen Kippen)
+            translate([0,0,DECK_T]) ring(R_OUT - 0.4, R_OUT + 2, GAP - 0.3);
         }
         // Eckschrauben, gesenkt
         for (sx = [-1,1], sy = [-1,1]) translate([sx*post_xy, sy*post_xy, -EPS]) {
@@ -155,14 +159,8 @@ module deck() {
         translate([0,0,-EPS]) cylinder(d = 10, h = 10);
         // Motor-Befestigung (Laschen auf der Unterseite)
         for (sx = [-1,1]) translate([sx*MOT_HOLE_DX, MOT_OFF, -EPS]) cylinder(d = 3.4, h = 10);
-        // Auswurfloch + Schachtinnenraum
+        // Auswurfloch (Tabletten fallen direkt in die Ausgabemulde)
         translate([0,0,-1]) drop_hole(10);
-        translate([-DUCT_X, DUCT_Y1, -H]) cube([2*DUCT_X, DUCT_Y2 - DUCT_Y1, H - 1 + EPS]);
-        // Trichter: Schacht oben auf Lochform verjüngen
-        hull() {
-            translate([0,0,-1]) drop_hole(EPS + 1);
-            translate([-DUCT_X, DUCT_Y1, -8]) cube([2*DUCT_X, DUCT_Y2 - DUCT_Y1, EPS]);
-        }
         // Tasche für Hallsensor A3144 (TO-92) auf der Unterseite, 1 mm Restwand
         translate([0, -MAG_R, -EPS]) translate([-2.6, -2, 0]) cube([5.2, 4, DECK_T - 1]);
         // Kabelkanal vom Sensor nach hinten
@@ -246,30 +244,6 @@ module lid() {
 }
 
 // =====================================================================
-//  SCHUBLADE
-// =====================================================================
-module cup() {
-    difference() {
-        union() {
-            translate([-CUP_W/2, 0, 0]) cube([CUP_W, CUP_D, CUP_H]);
-            // Frontblende
-            translate([-CUP_W/2, 0, 0]) cube([CUP_W, WALL, CUP_H + 1]);
-        }
-        // Innenraum mit abgerundetem Boden (Tabletten leicht greifbar)
-        hull() {
-            translate([-CUP_W/2 + 1.6 + 6, WALL + 6, 1.6 + 6]) rotate([-90,0,0])
-                cylinder(r = 6, h = CUP_D - WALL - 1.6 - 12);
-            translate([ CUP_W/2 - 1.6 - 6, WALL + 6, 1.6 + 6]) rotate([-90,0,0])
-                cylinder(r = 6, h = CUP_D - WALL - 1.6 - 12);
-            translate([-CUP_W/2 + 1.6, WALL, CUP_H - 1]) cube([CUP_W - 3.2, CUP_D - WALL - 1.6, 2]);
-            translate([-CUP_W/2 + 1.6 + 6, WALL + 6, 1.6]) sphere(r = 6);
-        }
-        // Griffmulde
-        translate([0, -1, CUP_H + 1]) rotate([-90,0,0]) cylinder(r = 9, h = WALL + 2);
-    }
-}
-
-// =====================================================================
 //  Platzhalter Motor (nur Ansicht)
 // =====================================================================
 module motor_dummy() {
@@ -285,7 +259,6 @@ module assembly(ex = 0) {
     color("white") translate([0, 0, H - DECK_T + ex*0.6]) { deck(); motor_dummy(); }
     color("orange", 0.95) translate([0, 0, H + GAP + ex*1.3]) carousel();
     color("lightblue", 0.35) translate([0, 0, H + ex*2.3]) lid();
-    color("dimgray") translate([0, -W/2 - ex*0.8, FLOOR]) cup();
 }
 
 // =====================================================================
@@ -307,10 +280,9 @@ module fitcheck() {
 
 // ---------------------------------------------------------------------
 if (PART == "base")          base();
-else if (PART == "deck")     translate([0,0,DECK_T]) rotate([180,0,0]) deck();   // Druckorientierung
+else if (PART == "deck")     deck();
 else if (PART == "carousel") carousel();
 else if (PART == "lid")      translate([0,0,LID_IN_H + 2]) rotate([180,0,0]) lid();   // Druckorientierung
-else if (PART == "cup")      cup();
 else if (PART == "assembly") assembly(0);
 else if (PART == "exploded") assembly(40);
 else if (PART == "fitcheck") fitcheck();
