@@ -1,0 +1,426 @@
+# =====================================================================
+#  Pillendose – optionale Home-Assistant-Variante (ESP32 + ESPHome)
+#
+#  Die Standardversion (Arduino Nano, firmware/pillendose/) bleibt offline.
+#  Diese Variante ersetzt nur Nano + Nano-Shield durch ESP32 + ESP32-Shield,
+#  alles bleibt gesteckt. Ohne WLAN/Home Assistant arbeitet sie weiter
+#  (Uhrzeit aus dem DS3231, Zeiten im Flash gespeichert).
+#
+#  In Home Assistant erscheinen:
+#    Einnahme 1–4 (Uhrzeiten), Einnahmen pro Tag, Null-Offset
+#    Einnahme offen, Verbleibende Fächer, Aktuelles Fach,
+#    Letzte Ausgabe, Letzte Bestätigung, Status
+#    Tasten: Jetzt ausgeben, Einnahme bestätigen, Befüllt, Referenzfahrt
+#  Ereignisse (für Benachrichtigungen): esphome.pillendose
+#    typ = ausgegeben | bestaetigt | leer | fehler
+# =====================================================================
+
+substitutions:
+  name: pillendose
+  friendly_name: Pillendose
+  sectors: "29"          # 28 Fächer + Blindfach, muss zu cad/pillendose.scad passen
+  pockets: "28"
+  steps_rev: "4076"      # Halbschritte je Umdrehung (28BYJ-48)
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      - ds1307.read_time:
+          id: rtc
+      - script.execute: home_and_return
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Pillendose Setup"
+    password: !secret ap_password
+captive_portal:
+
+# ---------------------------------------------------------------------
+#  Zwei getrennte I2C-Busse: jedes Modul hat eigene Pins am Shield,
+#  kein Kabel muss geteilt oder gelötet werden.
+# ---------------------------------------------------------------------
+i2c:
+  - id: bus_rtc
+    sda: GPIO21
+    scl: GPIO22
+  - id: bus_oled
+    sda: GPIO18
+    scl: GPIO19
+
+time:
+  - platform: ds1307          # funktioniert mit dem DS3231-Modul
+    id: rtc
+    i2c_id: bus_rtc
+    timezone: Europe/Berlin
+    update_interval: never
+  - platform: homeassistant   # stellt die Gerätesuhr, sobald HA erreichbar ist
+    id: ha_time
+    timezone: Europe/Berlin
+    on_time_sync:
+      then:
+        - ds1307.write_time:
+            id: rtc
+
+globals:
+  - id: pocket                 # aktuell über dem Loch stehendes Fach (0 = Blindfach)
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: last_dose_min          # Minute (Unixzeit/60) der letzten Prüfung mit Ausgabe
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: alarm_on
+    type: bool
+    initial_value: "false"
+  - id: alarm_start
+    type: uint32_t
+    initial_value: "0"
+  - id: last_beep
+    type: uint32_t
+    initial_value: "0"
+  - id: plan_page
+    type: int
+    initial_value: "0"
+
+# ---------------------------------------------------------------------
+#  Einstellungen (aus Home Assistant, im Flash gespeichert)
+# ---------------------------------------------------------------------
+datetime:
+  - { platform: template, type: time, id: t1, name: "Einnahme 1", optimistic: true, restore_value: true, initial_value: "08:00:00" }
+  - { platform: template, type: time, id: t2, name: "Einnahme 2", optimistic: true, restore_value: true, initial_value: "13:00:00" }
+  - { platform: template, type: time, id: t3, name: "Einnahme 3", optimistic: true, restore_value: true, initial_value: "18:00:00" }
+  - { platform: template, type: time, id: t4, name: "Einnahme 4", optimistic: true, restore_value: true, initial_value: "22:00:00" }
+
+number:
+  - platform: template
+    id: doses_per_day
+    name: "Einnahmen pro Tag"
+    min_value: 1
+    max_value: 4
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 1
+  - platform: template
+    id: home_offset
+    name: "Null-Offset"
+    entity_category: config
+    min_value: -300
+    max_value: 300
+    step: 2
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    unit_of_measurement: Schritte
+
+# ---------------------------------------------------------------------
+#  Hardware
+# ---------------------------------------------------------------------
+stepper:
+  - platform: uln2003
+    id: carousel
+    pin_a: GPIO25
+    pin_b: GPIO26
+    pin_c: GPIO27
+    pin_d: GPIO14
+    step_mode: HALF_STEP
+    max_speed: 500 steps/s
+    sleep_when_done: true
+
+output:
+  - platform: ledc
+    id: buzzer_out
+    pin: GPIO23
+
+rtttl:
+  id: beeper
+  output: buzzer_out
+
+binary_sensor:
+  - platform: gpio            # KY-021 Reed-Modul (Magnet im Karussell = Nullposition)
+    id: home_sensor
+    name: "Nullposition"
+    entity_category: diagnostic
+    pin:
+      number: GPIO16
+      mode: INPUT_PULLUP
+      inverted: true
+  - platform: gpio            # Taster des Drehknopfs
+    id: knob_button
+    pin:
+      number: GPIO13
+      mode: INPUT_PULLUP
+      inverted: true
+    on_click:
+      - min_length: 30ms
+        max_length: 1500ms
+        then:
+          - script.execute: acknowledge
+      - min_length: 3s
+        max_length: 10s
+        then:
+          - script.execute: refilled
+  - platform: status         # Verbindung zu Home Assistant
+    id: api_connected
+    name: "Verbunden"
+  - platform: template
+    id: dose_open
+    name: "Einnahme offen"
+    lambda: return id(alarm_on);
+
+sensor:
+  - platform: rotary_encoder  # Drehen blättert im Füllplan auf dem Display
+    id: knob
+    pin_a: GPIO32
+    pin_b: GPIO33
+    on_clockwise:
+      - lambda: id(plan_page) = std::min(id(plan_page) + 1, 4);
+    on_anticlockwise:
+      - lambda: id(plan_page) = std::max(id(plan_page) - 1, 0);
+  - platform: template
+    id: remaining
+    name: "Verbleibende Fächer"
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return ${pockets} - id(pocket);
+  - platform: template
+    id: current_pocket
+    name: "Aktuelles Fach"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: return id(pocket);
+
+text_sensor:
+  - platform: template
+    id: last_dispense
+    name: "Letzte Ausgabe"
+  - platform: template
+    id: last_ack
+    name: "Letzte Bestätigung"
+  - platform: template
+    id: status_text
+    name: "Status"
+
+button:
+  - platform: template
+    name: "Jetzt ausgeben"
+    on_press:
+      - script.execute: dispense
+  - platform: template
+    name: "Einnahme bestätigen"
+    on_press:
+      - script.execute: acknowledge
+  - platform: template
+    name: "Befüllt"
+    on_press:
+      - script.execute: refilled
+  - platform: template
+    name: "Referenzfahrt"
+    entity_category: config
+    on_press:
+      - script.execute: home_and_return
+
+# ---------------------------------------------------------------------
+#  Abläufe
+# ---------------------------------------------------------------------
+script:
+  # Nullposition suchen. Immer RÜCKWÄRTS, damit nur geleerte Fächer über
+  # das Loch laufen; danach zum gespeicherten Fach.
+  - id: home_and_return
+    mode: single
+    then:
+      - text_sensor.template.publish: { id: status_text, state: "Referenzfahrt" }
+      - if:
+          condition:
+            lambda: return id(home_sensor).state && id(pocket) == 0;
+          then:
+            - stepper.report_position: { id: carousel, position: 0 }
+          else:
+            - if:
+                condition:
+                  binary_sensor.is_on: home_sensor
+                then:   # zwischen Blindfach und Fach 1: kurz vorwärts aus dem Magnetfeld
+                  - stepper.report_position: { id: carousel, position: 0 }
+                  - stepper.set_target: { id: carousel, target: !lambda "return ${steps_rev} / ${sectors};" }
+                  - wait_until:
+                      condition:
+                        lambda: return !id(home_sensor).state || id(carousel).has_reached_target();
+            - stepper.report_position: { id: carousel, position: 0 }
+            - stepper.set_target: { id: carousel, target: !lambda "return -(${steps_rev} + 200);" }
+            - wait_until:
+                condition:
+                  lambda: return id(home_sensor).state || id(carousel).has_reached_target();
+            - if:
+                condition:
+                  binary_sensor.is_off: home_sensor
+                then:
+                  - text_sensor.template.publish: { id: status_text, state: "Fehler: Nullposition nicht gefunden" }
+                  - homeassistant.event:
+                      event: esphome.pillendose
+                      data: { typ: fehler, text: "Nullposition nicht gefunden" }
+                  - script.stop: home_and_return
+            - stepper.report_position:
+                id: carousel
+                position: !lambda "return -(int) id(home_offset).state;"
+      - stepper.set_target:
+          id: carousel
+          target: !lambda "return id(pocket) * ${steps_rev} / ${sectors};"
+      - wait_until:
+          lambda: return id(carousel).has_reached_target();
+      - text_sensor.template.publish: { id: status_text, state: "Bereit" }
+
+  - id: dispense
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return id(pocket) >= ${pockets};
+          then:
+            - lambda: id(alarm_on) = true; id(alarm_start) = millis(); id(last_beep) = 0;
+            - text_sensor.template.publish: { id: status_text, state: "Leer – bitte befüllen" }
+            - homeassistant.event:
+                event: esphome.pillendose
+                data: { typ: leer }
+          else:
+            - lambda: id(pocket) += 1;
+            - stepper.set_target:
+                id: carousel
+                target: !lambda "return id(pocket) * ${steps_rev} / ${sectors};"
+            - wait_until:
+                lambda: return id(carousel).has_reached_target();
+            # Rütteln nur RÜCKWÄRTS: vorwärts käme das nächste (volle) Fach über das Loch
+            - repeat:
+                count: 3
+                then:
+                  - stepper.set_target:
+                      id: carousel
+                      target: !lambda "return id(pocket) * ${steps_rev} / ${sectors} - 30;"
+                  - wait_until: { lambda: return id(carousel).has_reached_target(); }
+                  - stepper.set_target:
+                      id: carousel
+                      target: !lambda "return id(pocket) * ${steps_rev} / ${sectors};"
+                  - wait_until: { lambda: return id(carousel).has_reached_target(); }
+            - lambda: id(alarm_on) = true; id(alarm_start) = millis(); id(last_beep) = 0;
+            - text_sensor.template.publish:
+                id: last_dispense
+                state: !lambda "return id(rtc).now().strftime(\"%d.%m. %H:%M\");"
+            - text_sensor.template.publish: { id: status_text, state: "Einnahme offen" }
+            - homeassistant.event:
+                event: esphome.pillendose
+                data:
+                  typ: ausgegeben
+                  fach: !lambda "return to_string(id(pocket));"
+                  verbleibend: !lambda "return to_string(${pockets} - id(pocket));"
+
+  - id: acknowledge
+    then:
+      - if:
+          condition:
+            lambda: return id(alarm_on);
+          then:
+            - lambda: id(alarm_on) = false;
+            - rtttl.stop:
+                id: beeper
+            - text_sensor.template.publish:
+                id: last_ack
+                state: !lambda "return id(rtc).now().strftime(\"%d.%m. %H:%M\");"
+            - text_sensor.template.publish: { id: status_text, state: "Bereit" }
+            - homeassistant.event:
+                event: esphome.pillendose
+                data: { typ: bestaetigt }
+
+  - id: refilled
+    then:
+      - lambda: id(alarm_on) = false;
+      - script.execute: home_and_return
+      - script.wait: home_and_return
+      - lambda: id(pocket) = 0;
+      - stepper.set_target: { id: carousel, target: 0 }
+      - lambda: |-
+          auto now = id(rtc).now();
+          if (now.is_valid()) id(last_dose_min) = now.timestamp / 60;
+
+interval:
+  # Fälligkeit prüfen
+  - interval: 1s
+    then:
+      - lambda: |-
+          auto now = id(rtc).now();
+          if (!now.is_valid()) return;
+          int stamp = now.timestamp / 60;
+          if (stamp == id(last_dose_min)) return;
+          esphome::datetime::TimeEntity *slots[4] = {id(t1), id(t2), id(t3), id(t4)};
+          int n = (int) id(doses_per_day).state;
+          for (int i = 0; i < n && i < 4; i++) {
+            if (slots[i]->hour == now.hour && slots[i]->minute == now.minute) {
+              id(last_dose_min) = stamp;
+              id(dispense).execute();
+              break;
+            }
+          }
+  # Erinnerung: 15 min lang alle 30 s, danach alle 5 min, bis bestätigt
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (!id(alarm_on)) return false;
+              uint32_t since = millis() - id(alarm_start);
+              uint32_t every = since < 900000UL ? 30000UL : 300000UL;
+              if (id(last_beep) == 0 || millis() - id(last_beep) >= every) {
+                id(last_beep) = millis();
+                return true;
+              }
+              return false;
+          then:
+            - rtttl.play:
+                id: beeper
+                rtttl: "erinnerung:d=16,o=6,b=180:c,p,c,p,c"
+
+# ---------------------------------------------------------------------
+#  Anzeige
+# ---------------------------------------------------------------------
+font:
+  - file: "gfonts://Roboto Mono"
+    id: f_big
+    size: 22
+  - file: "gfonts://Roboto Mono"
+    id: f_small
+    size: 11
+
+display:
+  - platform: ssd1306_i2c
+    i2c_id: bus_oled
+    model: "SSD1306 128x64"
+    address: 0x3C
+    update_interval: 1s
+    lambda: |-
+      auto now = id(rtc).now();
+      if (now.is_valid()) it.strftime(64, 0, id(f_big), TextAlign::TOP_CENTER, "%H:%M", now);
+      else it.print(64, 0, id(f_big), TextAlign::TOP_CENTER, "--:--");
+      it.printf(0, 30, id(f_small), "Faecher: %d/%d", ${pockets} - id(pocket), ${pockets});
+      it.printf(0, 42, id(f_small), "WLAN: %s", id(api_connected).state ? "HA ok" : "offline");
+      if (id(alarm_on))
+        it.print(0, 54, id(f_small), id(pocket) >= ${pockets} ? "LEER! Befuellen" : "EINNAHME! [OK]");
+      else
+        it.printf(0, 54, id(f_small), "%s", id(status_text).state.c_str());
+

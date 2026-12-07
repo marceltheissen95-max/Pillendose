@@ -1,0 +1,95 @@
+# Home-Assistant-Automationen für die Pillendose (ESPHome-Variante)
+# In Home Assistant: Einstellungen → Automationen → ⋮ → "In YAML bearbeiten"
+# und jeweils einen Block einfügen. "notify.mobile_app_mein_handy" durch den
+# eigenen Benachrichtigungsdienst der Home-Assistant-App ersetzen.
+#
+# Entitäts-IDs entstehen aus dem Gerätenamen "Pillendose"; bei Abweichungen
+# unter Einstellungen → Geräte → Pillendose nachsehen.
+
+# 1) Ausgabe: Handy-Nachricht mit Knopf "Genommen"
+- alias: "Pillendose: Tabletten ausgegeben"
+  triggers:
+    - trigger: event
+      event_type: esphome.pillendose
+      event_data:
+        typ: ausgegeben
+  actions:
+    - action: notify.mobile_app_mein_handy
+      data:
+        title: "💊 Tabletten bereit"
+        message: "Fach {{ trigger.event.data.fach }} ist im Glas. Noch {{ trigger.event.data.verbleibend }} Fächer."
+        data:
+          tag: pillendose
+          actions:
+            - action: PILLENDOSE_OK
+              title: "Genommen"
+
+# 2) Knopf "Genommen" in der Benachrichtigung bestätigt am Gerät
+- alias: "Pillendose: Bestätigung vom Handy"
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: PILLENDOSE_OK
+  actions:
+    - action: button.press
+      target:
+        entity_id: button.pillendose_einnahme_bestatigen
+
+# 3) Erinnerung, wenn nach 30 Minuten noch nicht bestätigt
+- alias: "Pillendose: Einnahme vergessen?"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.pillendose_einnahme_offen
+      to: "on"
+      for: "00:30:00"
+  actions:
+    - action: notify.mobile_app_mein_handy
+      data:
+        title: "⏰ Einnahme offen"
+        message: "Die Tabletten stehen seit 30 Minuten im Glas."
+        data:
+          tag: pillendose
+          actions:
+            - action: PILLENDOSE_OK
+              title: "Genommen"
+
+# 4) Bestätigt: Benachrichtigung vom Handy entfernen
+- alias: "Pillendose: Benachrichtigung schließen"
+  triggers:
+    - trigger: event
+      event_type: esphome.pillendose
+      event_data:
+        typ: bestaetigt
+  actions:
+    - action: notify.mobile_app_mein_handy
+      data:
+        message: clear_notification
+        data:
+          tag: pillendose
+
+# 5) Bald leer / leer / Fehler
+- alias: "Pillendose: Nachfüllen"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.pillendose_verbleibende_facher
+      below: 4
+      id: bald
+    - trigger: event
+      event_type: esphome.pillendose
+      event_data:
+        typ: leer
+      id: leer
+    - trigger: event
+      event_type: esphome.pillendose
+      event_data:
+        typ: fehler
+      id: fehler
+  actions:
+    - action: notify.mobile_app_mein_handy
+      data:
+        title: "Pillendose"
+        message: >-
+          {% if trigger.id == 'bald' %}Nur noch {{ states('sensor.pillendose_verbleibende_facher') | int }} Fächer – bitte bald befüllen.
+          {% elif trigger.id == 'leer' %}Alle Fächer sind leer. Bitte befüllen und am Gerät oder in HA "Befüllt" drücken.
+          {% else %}Fehler: {{ trigger.event.data.text }}{% endif %}

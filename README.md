@@ -114,6 +114,62 @@ Den Spannungs-Jumper des Shields (falls vorhanden) auf **5 V** stellen.
 | ULN2003 | + / − | V / G an D8 |
 | 28BYJ-48 Motor | 5-pol. Stecker | in die Buchse auf der ULN2003-Platine |
 
+## Optional: Home-Assistant-Variante (ESP32 + ESPHome)
+
+Die **Standardversion bleibt offline** (Arduino Nano, kein Funk). Für Home Assistant gibt es eine optionale Variante,
+bei der nur die Steuerplatine getauscht wird. Gehäuse, Druckteile und die übrigen Module bleiben gleich, und es wird weiterhin nur gesteckt.
+Fällt WLAN oder Home Assistant aus, arbeitet die Pillendose normal weiter: Die Uhr läuft im DS3231, die Einnahmezeiten liegen im Flash.
+
+**Was in Home Assistant erscheint:** Einnahme 1–4 (Uhrzeiten einstellen), Einnahmen pro Tag, *Einnahme offen*,
+verbleibende Fächer, letzte Ausgabe, letzte Bestätigung, Status sowie die Tasten *Jetzt ausgeben*, *Einnahme bestätigen*,
+*Befüllt* und *Referenzfahrt*. Bei jeder Ausgabe, Bestätigung, leerem Gerät oder einem Fehler sendet das Gerät ein
+Ereignis `esphome.pillendose`. Fertige Automationen für Handy-Benachrichtigungen (mit Knopf „Genommen“, Erinnerung nach
+30 min, Hinweis „bald leer“): [`firmware/esphome/homeassistant-automationen.yaml`](firmware/esphome/homeassistant-automationen.yaml).
+
+**Andere Teile als in der Standardversion:**
+
+| statt | jetzt | ca. Preis |
+|---|---|---|
+| Arduino Nano + Nano-Shield | ESP32 DevKit V1 (30 Pins, **Stifte gelötet**) + ESP32-Erweiterungsplatine 30 Pin (S/V/G je Pin) | 5,50 € |
+| KY-003 Hallsensor | **KY-021 Reed-Modul**. Der A3144 braucht 4,5 V, der ESP32 verträgt an den Pins nur 3,3 V. | 0,30 € |
+
+Mehrkosten: etwa 1,50 €. Display, Uhr, Drehknopf, Summer, Motor und Treiber bleiben gleich (alle laufen an 3,3-V-Logik).
+Der Motortreiber bekommt seine 5 V vom 5-V-Pin des Shields, der Rest 3,3 V.
+
+| Modul | Modul-Pin | ESP32-Shield |
+|---|---|---|
+| DS3231 (Uhr) | SDA / SCL / VCC / GND | GPIO21 / GPIO22 / 3V3 / G |
+| OLED | SDA / SCL / VCC / GND | GPIO18 / GPIO19 / 3V3 / G (eigener I2C-Bus, kein Kabel teilen) |
+| KY-040 Drehgeber | CLK / DT / SW / + / GND | GPIO32 / GPIO33 / GPIO13 / 3V3 / G |
+| KY-021 Reed | S / + / − | GPIO16 / 3V3 / G |
+| KY-006 Summer | S / − | GPIO23 / G |
+| ULN2003 | IN1–IN4 / + / − | GPIO25, 26, 27, 14 / **5V** / G |
+
+**Einrichten:**
+1. In Home Assistant das Add-on **ESPHome Device Builder** installieren.
+2. `firmware/esphome/pillendose.yaml` als neues Gerät anlegen, `secrets.yaml` nach dem Muster `secrets.yaml.example` ausfüllen.
+3. Erstes Aufspielen per USB-C am PC (im Browser über ESPHome Web), danach Updates per WLAN.
+4. Gerät in Home Assistant übernehmen. Unter *Einstellungen → Geräte & Dienste → ESPHome → Pillendose → Optionen* die
+   Option **„Allow the device to perform Home Assistant actions“** aktivieren, sonst kommen keine Ereignisse an.
+5. Automationen aus `homeassistant-automationen.yaml` einfügen, `notify.mobile_app_…` anpassen.
+
+Am Gerät: Knopf kurz drücken bestätigt die Einnahme, 3 s halten bedeutet „befüllt“ (Referenzfahrt und Zähler zurücksetzen).
+
+Status: Die Konfiguration ist mit ESPHome 2026.11 geprüft („Configuration is valid“) und der Code wurde erzeugt.
+Komplett kompiliert und auf echter Hardware getestet ist sie noch nicht.
+
+### Funkanlagenrichtlinie (RED): wichtig für den Verkauf
+
+Sobald WLAN im Gerät ist, gilt in der EU die **Funkanlagenrichtlinie 2014/53/EU (RED)** statt nur EMV- und Niederspannungsrichtlinie.
+Seit **1. August 2025** schreibt die RED außerdem für internetfähige Funkgeräte Cybersicherheit vor (delegierte Verordnung 2022/30,
+Normenreihe EN 18031: z. B. keine Standardpasswörter, sichere Updates, Schutz gespeicherter Daten).
+Ein ESP32-Modul mit eigener CE-Kennzeichnung hilft beim Funkteil, ersetzt aber nicht die Konformitätsbewertung
+des fertigen Geräts. Die macht, wer es in Verkehr bringt.
+
+Empfehlung: Auf Etsy nur die **Offline-Standardversion** als Gerät verkaufen. Die Home-Assistant-Variante entweder
+gar nicht oder nur als **Bauanleitung/Druckteile** anbieten, ohne Funkelektronik. Vor einem Verkauf mit Funk
+eine Prüfstelle oder die IHK fragen.
+
 ## 3D-Druck
 
 Quelle: [`cad/pillendose.scad`](cad/pillendose.scad) (OpenSCAD, alle Maße als Parameter oben in der Datei).
