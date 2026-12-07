@@ -1,7 +1,7 @@
-# Pillendose – automatischer Tablettenspender (Entwurf v0.5)
+# Pillendose – automatischer Tablettenspender (Entwurf v0.6)
 
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
-ein Fach in eine offene Mulde vorne aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
+ein Fach über einen Trichter in ein Schnapsglas aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
 Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, kein Bluetooth**.
 
 | Einnahmen pro Tag | Reichweite einer Füllung |
@@ -20,15 +20,30 @@ Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, k
 1. **Karussell** (orange) mit 29 Sektoren: 28 Fächer ohne Boden + 1 Blindfach mit Boden (Startposition).
    Die Fächer stehen auf der **Bodenplatte**, die nur an einer Stelle vorne ein Loch hat.
 2. Ein **28BYJ-48 Schrittmotor** (unter der Bodenplatte) dreht das Karussell zur Einnahmezeit um genau ein Fach weiter.
-   Das Fach über dem Loch leert sich direkt in die **offene Ausgabemulde** vorne: ein schräger Boden (ca. 30°)
-   lässt die Tabletten nach vorn rutschen, ein Rand hält sie dort. Keine Schublade, nichts kann verhaken.
+   Das Fach über dem Loch leert sich über einen **Trichter** in ein **Schnapsglas** (2 cl oder 4 cl), das in einer Nische
+   vorne steht. Man nimmt alle Tabletten auf einmal und tauscht das Glas einfach aus. Steht kein Glas da, fängt eine
+   **Auffangschale** mit 12 mm hohem, innen angeschrägtem Rand die Tabletten auf. Keine Schublade, nichts kann verhaken.
 3. Ein **Magnet** im Karussell und ein **Hallsensor** in der Bodenplatte markieren die Nullposition.
    Nach Stromausfall fährt das Gerät **rückwärts** auf Null und dann zum gespeicherten Fach,
    sodass nur bereits geleerte Fächer über das Loch laufen.
 4. Die **Uhr (DS3231 mit Knopfzelle)** läuft auch ohne Strom weiter; Fachzähler und Zeiten liegen im EEPROM.
 5. **Deckel** (transparent gedruckt) hält die Tabletten in den Fächern und zeigt den Restbestand.
 
-Außenmaß: 240 × 240 × ca. 120 mm.
+Außenmaß: 240 × 240 × ca. 165 mm.
+
+## Schnapsglas: welche Gläser passen, wie viel passt hinein?
+
+| | Maß |
+|---|---|
+| Glas-Nische | 60 mm breit, Gläser bis **Ø 56 mm** und **72 mm Höhe** |
+| Standfläche hinter dem Rand | Glasboden bis Ø 40 mm |
+| Trichterauslass | 20 × 30 mm, 92 mm über dem Boden |
+
+Ein 2-cl-Pinnchen fasst randvoll meist 25 bis 35 ml, ein volles Fach hat aber 35 cm³. Deshalb:
+
+* **2-cl-Glas:** Fach nur bis zur **Rille** füllen. Jedes Fach hat innen am Außenrand eine Markierung bei 20 ml.
+  Das reicht für eine typische Tagesdosis, z. B. 5 große Kapseln (00) + 5 normale Tabletten (geschätzt ca. 14 ml Schüttvolumen).
+* **4-cl-Glas** (randvoll ca. 50 ml): das ganze Fach passt hinein.
 
 ## Welche Tabletten passen? (Auslegung: mindestens 5 Stück pro Fach)
 
@@ -106,14 +121,14 @@ Fertige STL: [`cad/stl/`](cad/stl/).
 
 | Teil | Material | Hinweis | Volumen (massiv) |
 |---|---|---|---|
-| `base` Gehäuse mit Ausgabemulde | PETG/PLA | Boden auf dem Druckbett, keine Stützen (Öffnung ist spitzbogig) | 350 cm³ |
+| `base` Gehäuse mit Glas-Nische, Trichter und Auffangschale | PETG/PLA | Boden auf dem Druckbett, keine Stützen (alle Schrägen 45°) | 503 cm³ |
 | `deck` Bodenplatte mit Gleitring | PETG | Oberseite nach oben | 163 cm³ |
 | `carousel` Karussell (Ø 228 mm) | **PETG** | Unterseite aufs Bett, 0,2 mm Schichten, Nummern oben | 161 cm³ |
 | `lid` Deckel | **PETG transparent** | Decke aufs Bett (STL ist schon gedreht) | 212 cm³ |
 
-Bei 15–20 % Füllung ca. 450–550 g Filament (eine 1-kg-Rolle reicht).
+Bei 15–20 % Füllung ca. 550–650 g Filament (eine 1-kg-Rolle reicht).
 
-**Zieldrucker Bambu Lab A1** (256 × 256 × 256 mm): Das größte Teil ist 240 × 240 × 70 mm, alle Teile passen einzeln
+**Zieldrucker Bambu Lab A1** (256 × 256 × 256 mm): Das größte Teil ist 240 × 240 × 117 mm, alle Teile passen einzeln
 mit 8 mm Rand. Das SCAD-Modell bricht mit einer Fehlermeldung ab, falls Parameteränderungen das A1-Bett überschreiten.
 Empfehlung für Bambu Studio: Profil „Bambu PETG HF“ auf der texturierten PEI-Platte, 0,4-mm-Düse, 0,20 mm Schichthöhe,
 3 Wände, 15 % Gyroid. Den Deckel in transparentem PETG mit 100 % Füllung drucken, das gibt die klarste Optik.
@@ -157,7 +172,7 @@ von den Regeln für Elektrogeräte und ggf. Medizinprodukte. Das hängt vom Ger�
 
 - [ ] Elektronik bestellen, Maße der realen Module nachmessen (Halter für Nano, ULN2003, RTC in v0.2)
 - [ ] Probedruck Karussell + Bodenplatte: Laufverhalten, Spaltmaß (0,8 mm), Kippen des großen Karussells (Gleitring), Hängenbleiben großer Kapseln
-- [ ] Probe Ausgabemulde: rutschen flache Tabletten bei 30° zuverlässig nach vorn, springt nichts über den Rand?
+- [ ] Probe Glas-Ausgabe: landen alle Tabletten im Glas (auch flache, die am 45°-Trichter liegen bleiben könnten), springt ohne Glas nichts über den Rand?
 - [ ] Fusion-360-Modell aufbauen (dieses OpenSCAD-Modell dient als Maßvorlage)
 - [ ] Optional: Deckel abschließbar / Kindersicherung, Batteriebetrieb (Pro Mini + Sleep)
 

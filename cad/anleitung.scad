@@ -48,6 +48,10 @@ module uln()    { pcb(35, 32); color([0.15,0.15,0.15]) translate([-10, -3, 1.6])
                   color([1,1,1]) translate([-8, 9, 1.6]) cube([16, 6, 7]); }
 module buzz()   { pcb(18, 15); color([0.15,0.15,0.15]) translate([2, 0, 1.6]) cylinder(d = 12, h = 8, $fn = 32); }
 module ky003()  { pcb(18, 15); color([0.15,0.15,0.15]) translate([6, -2.4, 1.6]) cube([4, 4.8, 3.6]); }
+module glass() { color([0.80, 0.90, 0.96]) difference() {
+    cylinder(d1 = 34, d2 = 42, h = 58, $fn = 48);
+    translate([0,0,4]) cylinder(d1 = 30, d2 = 39, h = 56, $fn = 48); } }
+GLASS_POS = [0, (GL_OUT_Y[0] + GL_OUT_Y[1]) / 2, FLOOR];
 module magnet() { color([0.55,0.58,0.62]) cylinder(d = 6, h = 2, $fn = 32); }
 module motor()  { motor_dummy(); }
 module tape(x, y) { color([1, 0.85, 0.2]) translate([-x/2, -y/2, 0]) cube([x, y, 1]); }
@@ -62,9 +66,9 @@ module electronics(n = 9) {
     if (n >= 1) translate(SH_POS) { shield(); translate([0, 0, 10]) nano(); }
     if (n >= 2) { translate(RTC_POS) rtc(); translate(ULN_POS) uln(); translate(BZ_POS) buzz(); }
     if (n >= 3) {
-        translate([-UI_X, -W/2 + WALL + 0.2, 52]) rotate([-90,0,0]) rotate([0,0,180]) oled();
-        translate([ UI_X, -W/2 + WALL + 6.5, 52]) rotate([90,0,0]) encoder();
-        translate([ UI_X, -W/2 - 2, 52]) rotate([90,0,0]) knob();
+        translate([-UI_X, -W/2 + WALL + 0.2, UI_Z]) rotate([-90,0,0]) rotate([0,0,180]) oled();
+        translate([ UI_X, -W/2 + WALL + 6.5, UI_Z]) rotate([90,0,0]) encoder();
+        translate([ UI_X, -W/2 - 2, UI_Z]) rotate([90,0,0]) knob();
     }
 }
 
@@ -116,16 +120,16 @@ else if (STEP == "s5") {               // weitere Module einkleben
 else if (STEP == "s6") {               // Display + Drehgeber von innen, Knopf von außen
     color(OLD) ibase();
     electronics(2);
-    translate([-UI_X, -W/2 + WALL + 25, 52]) rotate([-90,0,0]) rotate([0,0,180]) oled();
-    arrow([-UI_X, -W/2 + 60, 52], [-UI_X, -W/2 + 32, 52]);
-    translate([ UI_X, -W/2 + WALL + 30, 52]) rotate([90,0,0]) encoder();
-    arrow([ UI_X, -W/2 + 70, 52], [ UI_X, -W/2 + 40, 52]);
+    translate([-UI_X, -W/2 + WALL + 25, UI_Z]) rotate([-90,0,0]) rotate([0,0,180]) oled();
+    arrow([-UI_X, -W/2 + 60, UI_Z], [-UI_X, -W/2 + 32, UI_Z]);
+    translate([ UI_X, -W/2 + WALL + 30, UI_Z]) rotate([90,0,0]) encoder();
+    arrow([ UI_X, -W/2 + 70, UI_Z], [ UI_X, -W/2 + 40, UI_Z]);
 }
 else if (STEP == "s6b") {              // Knopf aufstecken (Ansicht von vorn)
     color(OLD) ibase();
-    color(NEW) translate([ UI_X, -W/2 - 40, 52]) rotate([90,0,0]) knob();
-    arrow([UI_X, -W/2 - 75, 52], [UI_X, -W/2 - 58, 52]);
-    color(OLD) translate([ UI_X, -W/2 - 2, 52]) rotate([90,0,0]) cylinder(d = 6, h = 6, $fn = 20);
+    color(NEW) translate([ UI_X, -W/2 - 40, UI_Z]) rotate([90,0,0]) knob();
+    arrow([UI_X, -W/2 - 75, UI_Z], [UI_X, -W/2 - 58, UI_Z]);
+    color(OLD) translate([ UI_X, -W/2 - 2, UI_Z]) rotate([90,0,0]) cylinder(d = 6, h = 6, $fn = 20);
 }
 else if (STEP == "s9") {               // Bodenplatte aufsetzen, 4 Schrauben
     color(OLD) ibase(); electronics(3);
@@ -148,9 +152,18 @@ else if (STEP == "s12") {              // Deckel aufsetzen
     color([0.75, 0.88, 0.95]) translate([0, 0, H + 70]) ilid();
     arrow([W/2 + 15, 0, H + 130], [W/2 + 15, 0, H + 40], 3.2);
 }
+else if (STEP == "s13") {              // Glas in die Nische stellen
+    color(OLD) ibase(); color(OLD) translate([0, 0, H - DECK_T]) ideck();
+    color(OLD) translate([0, 0, H + GAP]) icarousel();
+    color([0.75, 0.88, 0.95]) translate([0, 0, H]) ilid();
+    color(DARK) translate([ UI_X, -W/2 - 2, UI_Z]) rotate([90,0,0]) knob();
+    translate(GLASS_POS + [0, -70, 14]) color(NEW) glass();
+    arrow(GLASS_POS + [0, -95, 30], GLASS_POS + [0, -45, 30], 3.2);
+}
 else if (STEP == "done") {
+    translate(GLASS_POS) glass();
     color(OLD) ibase(); color(OLD) translate([0, 0, H - DECK_T]) ideck();
     color(NEW) translate([0, 0, H + GAP]) icarousel();
     color([0.75, 0.88, 0.95], 0.4) translate([0, 0, H]) ilid();
-    color(DARK) translate([ UI_X, -W/2 - 2, 52]) rotate([90,0,0]) knob();
+    color(DARK) translate([ UI_X, -W/2 - 2, UI_Z]) rotate([90,0,0]) knob();
 }

@@ -1,5 +1,5 @@
 // =====================================================================
-//  Pillendose v0.5  –  automatischer Tablettenspender (Karussell-Prinzip)
+//  Pillendose v0.6  –  automatischer Tablettenspender (Karussell-Prinzip)
 //  Parametrisch, für FDM-3D-Druck (PETG empfohlen, Deckel transparent)
 //
 //  Teile (Auswahl über PART):
@@ -19,7 +19,7 @@ PART = "exploded";
 N        = 29;    // Sektoren gesamt (28 Fächer + 1 Blindfach)
 W        = 240;   // Außenmaß Gehäuse (quadratisch) [mm]
 CR       = 18;    // Eckradius
-H        = 70;    // Höhe Unterteil
+H        = 117;   // Höhe Unterteil (v0.5: 70; Platz für ein Schnapsglas unter dem Trichter)
 WALL     = 2.4;   // Wandstärke
 FLOOR    = 2;     // Bodenstärke
 DECK_T   = 3;     // Stärke Bodenplatte
@@ -43,13 +43,16 @@ SHAFT_LEN   = 7;     // Bohrungstiefe im Karussell
 MAG_D    = 6.3;   // Neodym-Magnet 6x2 mm
 MAG_H    = 2.2;
 MAG_R    = 21;    // Radius Magnet / Hallsensor
-// Offene Ausgabemulde vorne (ersetzt die Schublade aus v0.1-v0.4)
-BAY_W     = 72;    // lichte Breite
-BAY_BACK  = -42;   // Rückwand (y), hinter dem Auswurfloch
-BAY_FB    = 36;    // Bodenhöhe hinten (ca. 30° Gefälle, Tabletten rutschen auch auf PETG)
-BAY_FF    = 4;     // Bodenhöhe vorne (Mulde)
-BAY_LIP   = 12;    // Oberkante Rand vorne (hält die Tabletten)
-BAY_TOP   = 58;    // Scheitel der Öffnung (spitzbogig, ohne Stützen druckbar)
+// Glas-Nische vorne: Trichter über einem Schnapsglas (2 cl / 4 cl), Auffangschale ohne Glas
+GL_W      = 60;    // lichte Breite der Nische (Gläser bis Ø 56 mm)
+GL_BACK   = -58;   // Rückwand der Nische (y)
+GL_C      = 72;    // Deckenhöhe an den Seitenwänden = max. Glashöhe
+GL_OUT_Y  = [-104, -74];   // Trichterauslass (y), mittig über dem Glas
+GL_OUT_X  = 10;    // halbe Breite des Auslasses
+GL_OUT_Z  = GL_C + 20;     // Auslass-Höhe (45°-Dach, stützenfrei)
+LIP_H     = 12;    // Rand der Auffangschale vorne (Glas wird darübergehoben)
+UI_Z      = H - 24;        // Höhe Display/Drehknopf
+assert(GL_OUT_Z + 22 <= H - DECK_T, "Trichter passt nicht unter die Bodenplatte");
 UI_X     = 75;    // Abstand Display/Drehknopf von der Mitte
 
 $fn = 64;
@@ -91,10 +94,38 @@ module drop_hole(h) {
 
 
 // =====================================================================
+//  GLAS-NISCHE MIT TRICHTER UND AUFFANGSCHALE
+// =====================================================================
+FRONT_IN = -W/2 + WALL;
+module glass_bay_solid() {
+    // massiver Block von Wand zu Wand der Nische, bis unter die Bodenplatte
+    translate([-GL_W/2 - 1.6, -W/2 + 1, 0]) cube([GL_W + 3.2, GL_BACK + W/2 - 1 + 1.6, H - DECK_T]);
+}
+module glass_bay_void() {
+    // Nische für das Glas: senkrecht bis GL_C, dann 45° zum Auslass (stützenfrei)
+    hull() {
+        translate([-GL_W/2, -W/2 - 1, FLOOR]) cube([GL_W, GL_BACK + W/2 + 1, GL_C - FLOOR]);
+        translate([-GL_OUT_X, -W/2 - 1, GL_OUT_Z - EPS]) cube([2*GL_OUT_X, GL_OUT_Y[1] + W/2 + 1, EPS]);
+        translate([-GL_OUT_X, GL_OUT_Y[0], GL_OUT_Z - EPS]) cube([2*GL_OUT_X, GL_OUT_Y[1] - GL_OUT_Y[0], EPS]);
+    }
+    // Trichter: Lochform oben -> Auslass unten, Rückwand 45°
+    hull() {
+        translate([-GL_OUT_X, GL_OUT_Y[0], GL_OUT_Z - 1]) cube([2*GL_OUT_X, GL_OUT_Y[1] - GL_OUT_Y[0], 1]);
+        translate([-GL_OUT_X - 1.5, -(HOLE_R2 + 2), H - DECK_T - EPS]) cube([2*GL_OUT_X + 3, HOLE_R2 - HOLE_R1 + 4, 1]);
+    }
+}
+// Auffangrand vorne (bleibt stehen, wenn kein Glas da ist), innen 45° angeschrägt
+module catch_lip() {
+    translate([-GL_W/2 - EPS, FRONT_IN, 0]) rotate([90,0,90]) linear_extrude(GL_W + 2*EPS)
+        polygon([[0, 0], [6, 0], [6, FLOOR], [0, LIP_H], [-WALL, LIP_H], [-WALL, 0]]);
+}
+
+// =====================================================================
 //  GEHÄUSE-UNTERTEIL
 // =====================================================================
 module base() {
     post_xy = W/2 - CR + 7;      // Dome innerhalb der Eckrundung
+    catch_lip();
     difference() {
         union() {
             difference() {
@@ -109,26 +140,18 @@ module base() {
             // Eck-Dome für Deck-Schrauben (M3 x 10, selbstschneidend)
             for (sx = [-1,1], sy = [-1,1])
                 translate([sx*post_xy, sy*post_xy, 0]) cylinder(d = 9, h = H - DECK_T);
-            // Ausgabemulde: Seitenwände + Rückwand bis unter die Bodenplatte
-            for (sx = [-1,1])
-                translate([sx*(BAY_W/2 + 0.8) - 0.8, -W/2 + 1, 0]) cube([1.6, W/2 + BAY_BACK, H - DECK_T]);
-            translate([-BAY_W/2 - 1.6, BAY_BACK, 0]) cube([BAY_W + 3.2, 1.6, H - DECK_T]);
-            // schräger Boden (vollflächig, Tabletten rutschen nach vorn) + Mulde + Rand
-            rotate([90,0,90]) translate([0,0,-BAY_W/2 - EPS]) linear_extrude(BAY_W + 2*EPS)
-                polygon([[-W/2 + 1, 0], [BAY_BACK, 0], [BAY_BACK, BAY_FB],
-                         [-W/2 + 22, BAY_FF], [-W/2 + 8, BAY_FF], [-W/2 + 1, BAY_LIP], [-W/2 + 1, 0]]);
+            // Glas-Nische: Block mit Trichter, Seitenwände, Rückwand, Auffangrand
+            glass_bay_solid();
         }
         // Schraubenlöcher in den Domen
         for (sx = [-1,1], sy = [-1,1])
             translate([sx*post_xy, sy*post_xy, H - 16]) cylinder(d = 2.6, h = 20);
-        // Öffnung der Ausgabemulde vorne: senkrecht, dann 45° zum Scheitel (stützenfrei)
-        translate([0, -W/2 + 3, 0]) rotate([90,0,0]) linear_extrude(WALL + 4)
-            polygon([[-BAY_W/2, BAY_LIP], [BAY_W/2, BAY_LIP], [BAY_W/2, BAY_TOP - BAY_W/2 + 8],
-                     [8, BAY_TOP], [-8, BAY_TOP], [-BAY_W/2, BAY_TOP - BAY_W/2 + 8]]);
+        // Glas-Nische + Trichter ausschneiden
+        glass_bay_void();
         // Display-Fenster (0,96" OLED, sichtbarer Bereich ca. 25 x 14 mm)
-        translate([-UI_X - 12.5, -W/2 - 1, 52 - 7]) cube([25, WALL + 2, 14]);
+        translate([-UI_X - 12.5, -W/2 - 1, UI_Z - 7]) cube([25, WALL + 2, 14]);
         // Drehgeber KY-040 (Gewindehals M7)
-        translate([UI_X, -W/2 - 1, 52]) rotate([-90,0,0]) cylinder(d = 7.5, h = WALL + 2);
+        translate([UI_X, -W/2 - 1, UI_Z]) rotate([-90,0,0]) cylinder(d = 7.5, h = WALL + 2);
         // USB-C-Durchführung hinten: Nano steckt im I/O-Shield, die Buchsenhöhe
         // hängt vom Shield ab -> Langloch z = 10..28 mm, Stecker passt überall durch
         translate([0, W/2 - WALL - 1, 19]) rotate([-90,0,0])
@@ -200,6 +223,9 @@ module carousel() {
             // Blindfach (Position 0 / Start): geschlossener Boden
             wedge(R_IN, R_OUT + 0.5, FRONT - SECT/2, FRONT + SECT/2, 2);
         }
+        // Füllmarke 20 ml (2-cl-Glas) innen am Außenring: Rille pro Fach
+        fill_z = 20000 / (PI*(R_OUT*R_OUT - R_IN*R_IN)/N - (R_OUT - R_IN)*RIB) - GAP;
+        translate([0, 0, fill_z]) ring(R_OUT - 0.1, R_OUT + 0.6, 1);
         // D-Bohrung für 28BYJ-48 Welle (2 Abflachungen)
         translate([0,0,-EPS]) intersection() {
             cylinder(d = SHAFT_D, h = SHAFT_LEN, $fn = 48);
