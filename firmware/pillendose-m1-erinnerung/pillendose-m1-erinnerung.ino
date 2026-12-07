@@ -17,7 +17,7 @@
 
   Bedienung:
     Startbildschirm: Uhrzeit, nächste Einnahme, verbleibende Fächer
-    Einnahme fällig: Anzeige "EINNAHME!" und Piepen (15 min alle 30 s, danach alle 5 min),
+    Einnahme fällig: Anzeige "EINNAHME!", Display blinkt, Piepen (15 min alle 30 s, danach alle 5 min),
       bis das Karussell weitergeschaltet wird (Sensor) oder der Drehknopf gedrückt wird.
     Bis 60 min vor der Zeit geschaltet: zählt als diese Einnahme, kein Alarm.
     Sonst außerhalb der Zeit geschaltet: Doppelton + Hinweis "Ausser Plan!".
@@ -350,4 +350,9 @@ void loop() {
   }
   readEnc();
   homeScreen(now);
+
+  // Lichtsignal ohne LED: während der Erinnerung blinkt das ganze Display (1 Hz)
+  static bool dark = false;
+  bool wantDark = alarmActive && ((millis() / 500) % 2);
+  if (wantDark != dark) { oled.setPowerSave(wantDark); dark = wantDark; }
 }
