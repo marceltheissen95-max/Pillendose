@@ -13,6 +13,8 @@ Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, k
 
 ![Zusammenbau](docs/img/zusammenbau.png)
 
+> **Neu: rein mechanische Version M1** ohne Strom und Elektronik: Tastendruck = ein Fach weiter. Siehe [docs/mechanisch](docs/mechanisch/README.md).
+
 ## Funktionsprinzip (Karussell)
 
 ![Explosionsansicht](docs/img/explosion.png)
