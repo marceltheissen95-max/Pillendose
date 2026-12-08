@@ -32,6 +32,25 @@ Die Bambu-Studio-Zeiten auf dem A1 liegen meist in derselben Größenordnung. We
 dir mehrere Tage braucht, lohnt ein Blick auf die Profil-Einstellungen (Schichthöhe 0,08/0,12 mm, 100 % Infill
 oder „Stärke“-Profile mit vielen Wänden vervielfachen die Zeit).
 
+## Druckeinstellungen (Bambu Studio)
+
+Am einfachsten die fertigen Projekte öffnen: `Pillendose_M3_1_schwarz.3mf`, `_2_orange.3mf`, `_3_transparent.3mf`
+(Platten schon belegt, Profil gesetzt). Beim Öffnen „Projekt laden“ wählen, nicht „nur Geometrie“.
+Wer die STL selbst lädt, stellt ein:
+
+| Einstellung | Wert |
+|---|---|
+| Drucker | Bambu Lab A1, Düse **0,4 mm** |
+| Prozessprofil | **0.20mm Standard @BBL A1** (nicht 0.08/0.12 „Fine“, nicht „Strength“) |
+| Filament | Bambu PETG Basic (oder Generic PETG) |
+| Wandschleifen | 2 |
+| Füllung | 15 % (auch beim Deckel, die Scheibe ist ohnehin massiv) |
+| Stützen | **aus** (alle Teile sind stützenfrei konstruiert) |
+| Ausrichtung | **nicht** automatisch ausrichten, Teile liegen schon richtig |
+
+Erwartete Zeiten mit diesen Werten: Gehäuse ca. 6 h, Karussell ca. 6 h, Bodenplatte ca. 2,5 h, Deckel ca. 1,5 h,
+Kleinteile zusammen ca. 3 h.
+
 ## Druckteile (alle passen auf den Bambu Lab A1, PETG, keine Stützen)
 
 | Teil | Datei | Maße [mm] | gegenüber M2 |
