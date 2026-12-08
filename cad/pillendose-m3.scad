@@ -37,8 +37,6 @@ M3PART = "exploded";
 FACE_C  = mid(PAN_X[0], PAN_X[1]);   // Panelmitte in den M2-Koordinaten (x)
 POST_R  = R3 - WALL3 - 4.6;          // Schraubdome, an die Wand angeformt
 POSTS   = [60, 120, 200, 340];       // Winkel der Schraubdome (frei von Nano, Träger, Panel)
-LID3_T  = 1.2;     // Deckelscheibe
-LID3_R  = R_OUT + 1.6;               // bis zum Außenring, Nummern bleiben frei sichtbar
 assert(2*R3 <= BED, "Gehäuse zu groß für das A1-Druckbett");
 
 // Schaltwerk an die runde Wand anpassen (Koordinaten wie M2, ungespiegelt)
@@ -186,19 +184,38 @@ module m3_deck() {
 }
 
 // =====================================================================
-//  DECKEL M3: flache Scheibe, liegt auf dem Karussell (dreht mit), der Griff
-//  des Karussells schaut durch die Mitte und zentriert die Scheibe
+//  DECKEL M3: transparente Haube über dem Karussell. Sitzt fest auf dem Gehäuserand,
+//  Schürze greift 3 mm außen über die Wand; die Panel-Fase richtet die Haube aus
+//  (verdreht sich nicht -> später Verriegelung möglich). Druck: Oberseite aufs Bett.
 // =====================================================================
-module m3_lid() {
+HOOD_T   = 1.2;                         // Wand und Decke
+HOOD_SK  = 3;                           // Schürze über die Gehäusewand (endet über der Tastenkappe)
+HOOD_IN  = GAP + POCKET_H + 3 + 1.2;    // lichte Höhe über dem Gehäuserand (Karussellgriff + Luft)
+module hood() {
+    h = HOOD_IN + HOOD_T;
     difference() {
         union() {
-            cylinder(r = LID3_R, h = LID3_T, $fn = 256);
-            // Griffleiste zum Abheben
-            translate([R_IN + 20, 0, 0]) linear_extrude(LID3_T + 3) offset(2) square([2, 24], center = true);
+            // Schürze außen über der Gehäusewand
+            translate([0,0,-HOOD_SK]) linear_extrude(HOOD_SK + EPS) difference() {
+                offset(delta = 0.3 + HOOD_T) outer_2d();
+                offset(delta = 0.3) outer_2d();
+            }
+            // Haubenwand außen bündig mit der Schürze
+            linear_extrude(h) difference() {
+                offset(delta = 0.3 + HOOD_T) outer_2d();
+                offset(delta = 0.3) outer_2d();
+            }
+            // Auflagering innen: liegt auf der Gehäusewand (1,3 mm Überhang, druckt ohne Stützen)
+            linear_extrude(2) difference() {
+                offset(delta = 0.3) outer_2d();
+                offset(delta = -WALL3 + 0.2) outer_2d();
+            }
+            translate([0,0,h - HOOD_T]) linear_extrude(HOOD_T) offset(delta = 0.3 + HOOD_T) outer_2d();
         }
-        translate([0,0,-1]) cylinder(d = 16.6, h = 10);
     }
 }
+module m3_lid() translate([0, 0, HOOD_IN + HOOD_T]) rotate([180,0,0]) hood();   // Druckorientierung
+assert(2*(R3 + 0.3 + HOOD_T) <= BED, "Haube zu groß für das A1-Druckbett");
 
 // =====================================================================
 //  SCHALTWERK-TRÄGER M3: wie M2, an der Wand rund beschnitten,
@@ -290,7 +307,7 @@ module m3_assembly(ex = 0) {
     translate([0,0,ex*0.25]) mechanism(0);
     color("white") translate([0, 0, Z0 + ex*0.6]) m3_deck();
     color("orange", 0.95) translate([0, 0, H + GAP + ex*1.3]) m_carousel();
-    color("lightblue", 0.4) translate([0, 0, H + GAP + POCKET_H + ex*2.0]) m3_lid();
+    color("lightblue", 0.4) translate([0, 0, H + ex*2.3]) hood();
 }
 
 if (M3PART == "base")           m3_base();

@@ -14,7 +14,7 @@ CAD: `cad/pillendose-m3.scad` (baut auf `pillendose-m2.scad` auf), STL: `cad/stl
 | Glas-Nische | **massiver Block** (fast die Hälfte des Unterteils) | hohle Schale 1,2 mm, gleiche Innenform |
 | Boden | ganz geschlossen, 2 mm | Randring, Speichen, nur unter Nische/Nano/Clips voll (Clips über Stege an den Ring angebunden) |
 | Schraubdome | 4 × volle Höhe | 20 mm hoch, hängen an der Wand (40°-Konsole) |
-| Deckel | Haube 240 × 240 × 49 | **flache Scheibe** 1,2 mm, liegt auf dem Karussell und dreht mit |
+| Deckel | eckige Haube 240 × 240 × 49 | **runde Haube** Ø 243 × 49, Wand 1,2 mm; sitzt fest auf dem Gehäuse, Fase richtet sie aus (später abschließbar) |
 | Bodenplatte | eckig | rund, Erleichterungen unter der Karussellnabe |
 
 ## Vergleich (PrusaSlicer, Einstellungen wie Bambu „0,20 mm Standard“: 2 Wände, 15 % Gyroid, PETG max. 12 mm³/s)
@@ -22,11 +22,11 @@ CAD: `cad/pillendose-m3.scad` (baut auf `pillendose-m2.scad` auf), STL: `cad/stl
 | Teil | M2 Zeit | M2 Filament | M3 Zeit | M3 Filament |
 |---|---|---|---|---|
 | Gehäuse-Unterteil | 13 h 31 min | 481 g | **6 h 01 min** | **195 g** |
-| Deckel | 5 h 55 min | 230 g | **1 h 32 min** | **58 g** |
+| Deckel / Haube | 5 h 55 min | 230 g | **2 h 48 min** | **126 g** |
 | Bodenplatte | 3 h 46 min | 132 g | 2 h 50 min | 96 g |
 | Karussell | 6 h 28 min | 191 g | unverändert | unverändert |
 | Träger, Schaltrad, Taste, Panel | ≈ 3 h 15 min | ≈ 90 g | gleich | gleich |
-| **Summe** | **≈ 33 h** | **≈ 1 125 g** | **≈ 20 h** | **≈ 630 g** |
+| **Summe** | **≈ 33 h** | **≈ 1 125 g** | **≈ 21 h** | **≈ 700 g** |
 
 Die Bambu-Studio-Zeiten auf dem A1 liegen meist in derselben Größenordnung. Wenn das alte Unterteil bei
 dir mehrere Tage braucht, lohnt ein Blick auf die Profil-Einstellungen (Schichthöhe 0,08/0,12 mm, 100 % Infill
@@ -48,7 +48,7 @@ Wer die STL selbst lädt, stellt ein:
 | Stützen | **aus** (alle Teile sind stützenfrei konstruiert) |
 | Ausrichtung | **nicht** automatisch ausrichten, Teile liegen schon richtig |
 
-Erwartete Zeiten mit diesen Werten: Gehäuse ca. 6 h, Karussell ca. 6 h, Bodenplatte ca. 2,5 h, Deckel ca. 1,5 h,
+Erwartete Zeiten mit diesen Werten: Gehäuse ca. 6 h, Karussell ca. 6 h, Bodenplatte ca. 2,5 h, Haube ca. 3 h,
 Kleinteile zusammen ca. 3 h.
 
 ## Druckteile (alle passen auf den Bambu Lab A1, PETG, keine Stützen)
@@ -57,7 +57,7 @@ Kleinteile zusammen ca. 3 h.
 |---|---|---|---|
 | Gehäuse-Unterteil | `base.stl` | Ø 240 × 117 | **neu** |
 | Bodenplatte | `deck.stl` | Ø 236 × 3,5 | **neu** |
-| Deckel | `lid.stl` | Ø 219 × 4,2 | **neu** (transparent, Griffleiste nach oben) |
+| Haube (Deckel) | `lid.stl` | Ø 243 × 49 | **neu** (transparent, liegt mit der Oberseite auf dem Bett) |
 | Schaltwerk-Träger | `plate.stl` | 170 × 161 × 16 | **angepasst** (rund beschnitten, 3. Schraube und Reed-Ablage innen) |
 | Taste | `slider.stl` | 23 × 119 × 15 | **angepasst** (Kappe folgt der Rundung, Magnet innen) |
 | Karussell | `carousel.stl` | Ø 228 × 43 | gleich |
@@ -77,8 +77,10 @@ Wie M2: Kugelschreiberfeder, Rastfeder 0,6 × 7 × 30 mm, 3 × M3 × 10 Senkkopf
 Wie M2, mit zwei Unterschieden:
 
 * Die Muttern werden von innen in die Schlitze der 4 Dome oben an der Wand geschoben.
-* Der Deckel ist nur eine Scheibe: auf das Karussell legen, der Griff des Karussells schaut durch das Loch
-  in der Mitte. Zum Befüllen Scheibe abnehmen.
+* Die transparente Haube wird von oben aufgesetzt: Die Schürze greift 3 mm außen über die Gehäusewand,
+  die flache Fase vorne rechts passt nur in einer Lage. Die Haube steht still, das Karussell dreht darunter.
+  Zum Befüllen Haube abheben. An Schürze und Wand ist Platz für eine spätere Verriegelung (z. B. Riegel
+  oder kleines Vorhängeschloss an der Fase).
 
 Die Bodenplatte hat vorne links eine Lasche, die den Tastenschlitz oben verschließt: beim Einsetzen der Einheit
 muss die Lasche über der Taste liegen.
@@ -95,7 +97,6 @@ Elektronik, Firmware und Panels wie M2. Unterschiede:
 ## Offen
 
 * Nichts davon ist gedruckt. Kritisch beim Probedruck: Steifigkeit der 1,2-mm-Wand (falls zu weich:
-  `WALL3 = 1.6` setzen, kostet ca. 1 h mehr) und ob die Deckelscheibe beim Abnehmen des Karussells
-  zuverlässig mitkommt.
+  `WALL3 = 1.6` setzen, kostet ca. 1 h mehr) und der Sitz der Haube (0,3 mm Spiel an der Schürze).
 * Kollisionsprüfung im CAD: Unterteil frei gegen Träger, Schaltrad, Taste (Ruhe und voll gedrückt),
   Bodenplatte und Panel.
