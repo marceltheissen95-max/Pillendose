@@ -44,7 +44,7 @@ Wer die STL selbst lädt, stellt ein:
 | Prozessprofil | **0.20mm Standard @BBL A1** (nicht 0.08/0.12 „Fine“, nicht „Strength“) |
 | Filament | Bambu PETG Basic (oder Generic PETG) |
 | Wandschleifen | 2 |
-| Füllung | 15 % (auch beim Deckel, die Scheibe ist ohnehin massiv) |
+| Füllung | 15 % (auch bei der Haube, kein 100 % nötig) |
 | Stützen | **aus** (alle Teile sind stützenfrei konstruiert) |
 | Ausrichtung | **nicht** automatisch ausrichten, Teile liegen schon richtig |
 
