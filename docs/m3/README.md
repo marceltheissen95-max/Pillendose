@@ -12,7 +12,7 @@ CAD: `cad/pillendose-m3.scad` (baut auf `pillendose-m2.scad` auf), STL: `cad/stl
 |---|---|---|
 | Gehäuse | Quader 240 × 240, Wand 2,4 mm | **rund Ø 240**, Wand 1,2 mm (an der Panel-Fase 2,4 mm) |
 | Glas-Nische | **massiver Block** (fast die Hälfte des Unterteils) | hohle Schale 1,2 mm, gleiche Innenform |
-| Boden | ganz geschlossen, 2 mm | Randring, Speichen, nur unter Nische/Nano/Clips voll |
+| Boden | ganz geschlossen, 2 mm | Randring, Speichen, nur unter Nische/Nano/Clips voll (Clips über Stege an den Ring angebunden) |
 | Schraubdome | 4 × volle Höhe | 20 mm hoch, hängen an der Wand (40°-Konsole) |
 | Deckel | Haube 240 × 240 × 49 | **flache Scheibe** 1,2 mm, liegt auf dem Karussell und dreht mit |
 | Bodenplatte | eckig | rund, Erleichterungen unter der Karussellnabe |

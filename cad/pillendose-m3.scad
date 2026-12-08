@@ -143,6 +143,8 @@ module floor_2d() {
             translate([-GL_W/2 - BAY_T - 6, -R3]) square([GL_W + 2*BAY_T + 12, GL_BACK + R3 + BAY_T + 6]);
             translate([-36, 50]) square([72, 80]);                       // Nano + Shield, Uhr, Summer
             for (c = CLIPS3) translate([c[0], c[1]]) rotate(c[2]) square([18, 14], center = true);
+            // jede Clip-Insel mit einem Steg radial an den Randring anbinden
+            for (c = CLIPS3) rotate(atan2(c[1], c[0])) translate([norm([c[0], c[1]]), -4]) square([R3, 8]);
             for (a = [0, 90, 180, 270]) rotate(a + 45) translate([0, -4]) square([R3, 8]);   // 4 Speichen
         }
     }
