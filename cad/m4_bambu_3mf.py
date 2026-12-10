@@ -76,8 +76,7 @@ O=sys.argv[2] if len(sys.argv)>2 else '/tmp/gen/out/'; os.makedirs(O,exist_ok=Tr
 build(O+'Pillendose_M4_1_schwarz.3mf',[
  ('Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
  ('Fachboden (Trog)',[(S+'trog.stl','02_Trog',0,0,0)]),
- ('Schaltrad + Rastbolzen',[(S+'wheel.stl','05_Schaltrad',-40,0,0),(S+'plunger.stl','06_Rastbolzen',60,0,0)]),
- ('Elektronik-Modul (optional)',[(S+'pod.stl','09_Elektronik_Modul',-45,0,0),(S+'podlid.stl','10_Modul_Deckel',45,0,0)]),
+ ('Schaltrad + Rastbolzen + Erkerdeckel',[(S+'wheel.stl','05_Schaltrad',-55,0,0),(S+'plunger.stl','06_Rastbolzen',55,50,0),(S+'erkerlid.stl','09_Erkerdeckel',55,-10,0)]),
 ],'#1A1A1A')
 build(O+'Pillendose_M4_2_orange.3mf',[
  ('Fächerrad',[(S+'carousel.stl','03_Faecherrad',0,0,0)]),
