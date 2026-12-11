@@ -89,9 +89,18 @@ Abschließen stört die Erinnerung nicht: Der Alarm hört auf, sobald die Taste 
 | 07 | Taste | `slider.stl` | 23 × 101 × 14 | orange | 20 min / 6 g | 15 min | – | |
 | 08 | Ausgabeschale | `tray.stl` | 70 × 50 × 18 | orange | 25 min / 14 g | 20 min | – | |
 
-Fertige Bambu-Studio-Projekte (Platten belegt): `Pillendose_M4_1_schwarz.3mf` (Sockel; Trog; Steuerbox + Schaltrad
-+ Rastbolzen; Bedienplatte), `_2_orange.3mf` (Fächerring; Napf + Taste + Schale), `_3_transparent.3mf` (Deckel).
-Beim Öffnen „Projekt laden“ wählen.
+Fertiges Bambu-Studio-Projekt: **`Pillendose_M4_alle_Teile.3mf`**, eine Datei mit 5 Platten (Farben egal, die
+kleinen Teile liegen in den offenen Mitten der Ringteile):
+
+| Platte | Teile | 0,20 mm |
+|---|---|---|
+| 1 | Sockel | 3 h 00 |
+| 2 | Trog + Rastbolzen (in der Mitte) | 2 h 50 |
+| 3 | Fächerring + Taste (in der Mitte) | 3 h 50 |
+| 4 | Deckel + Ausgabeschale (in der Mitte) – Deckel in klarem PETG mit 0,20 mm | 1 h 45 |
+| 5 | Napf, Steuerbox, Bedienplatte, Schaltrad | 6 h 15 |
+
+Beim Öffnen „Projekt laden“ wählen. Die Einzel-STL liegen weiter in `cad/stl-m4/` (für Ersatzteile).
 
 **Schneller drucken:** Alles mit „0.28mm Extra Draft“ außer dem Deckel (bleibt 0,20 mm, sonst wird er trüb):
 ca. 15 h. Noch schneller mit einer 0,6-mm-Düse (Zubehör, am A1 werkzeuglos zu wechseln) für Sockel, Trog,

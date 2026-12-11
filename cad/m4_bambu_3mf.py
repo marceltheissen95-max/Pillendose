@@ -73,16 +73,11 @@ def build(out, plates, colour, ftype_settings=None):
     print(out, os.path.getsize(out))
 S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'stl-m4')+'/'
 O=sys.argv[2] if len(sys.argv)>2 else '/tmp/gen/out/'; os.makedirs(O,exist_ok=True)
-build(O+'Pillendose_M4_1_schwarz.3mf',[
- ('Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
- ('Fachboden (Trog)',[(S+'trog.stl','02_Trog',0,0,0)]),
- ('Steuerbox + Schaltrad + Rastbolzen',[(S+'box.stl','09_Steuerbox',-62,0,0),(S+'wheel.stl','05_Schaltrad',64,0,0),(S+'plunger.stl','06_Rastbolzen',100,-95,0)]),
- ('Bedienplatte',[(S+'boxcover.stl','10_Bedienplatte',0,0,0)]),
-],'#1A1A1A')
-build(O+'Pillendose_M4_2_orange.3mf',[
- ('Fächerring',[(S+'carousel.stl','03_Faecherring',0,0,0)]),
- ('Napf + Taste + Ausgabeschale',[(S+'napf.stl','11_Napf',-62,0,0),(S+'slider.stl','07_Taste',25,0,0),(S+'tray.stl','08_Ausgabeschale',78,-60,0)]),
-],'#FF6A13')
-build(O+'Pillendose_M4_3_transparent.3mf',[
- ('Deckel',[(S+'lid.stl','04_Deckel',0,0,0)]),
-],'#FFFFFF')
+# Alles in einer Datei, Farben egal: 5 Platten, kleine Teile in den offenen Mitten der Ringteile
+build(O+'Pillendose_M4_alle_Teile.3mf',[
+ ('1 Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
+ ('2 Trog + Rastbolzen',[(S+'trog.stl','02_Trog',0,0,0),(S+'plunger.stl','06_Rastbolzen',0,0.45,0)]),
+ ('3 Faecherring + Taste',[(S+'carousel.stl','03_Faecherring',0,0,0),(S+'slider.stl','07_Taste',0,0,0)]),
+ ('4 Deckel + Ausgabeschale (Deckel 0,20 mm)',[(S+'lid.stl','04_Deckel',0,0,0),(S+'tray.stl','08_Ausgabeschale',0,0,0)]),
+ ('5 Napf + Steuerbox + Bedienplatte + Schaltrad',[(S+'napf.stl','11_Napf',-64,64,0),(S+'box.stl','09_Steuerbox',64,64,0),(S+'boxcover.stl','10_Bedienplatte',-64,-64,0),(S+'wheel.stl','05_Schaltrad',64,-64,0)]),
+],'#808080')
