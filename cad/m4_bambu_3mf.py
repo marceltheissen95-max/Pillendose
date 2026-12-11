@@ -80,4 +80,5 @@ build(O+'Pillendose_M4_alle_Teile.3mf',[
  ('3 Faecherring + Taste',[(S+'carousel.stl','03_Faecherring',0,0,0),(S+'slider.stl','07_Taste',0,0,0)]),
  ('4 Deckel + Ausgabeschale (Deckel 0,20 mm)',[(S+'lid.stl','04_Deckel',0,0,0),(S+'tray.stl','08_Ausgabeschale',0,0,0)]),
  ('5 Napf + Steuerbox + Bedienplatte + Schaltrad',[(S+'napf.stl','11_Napf',-64,64,0),(S+'box.stl','09_Steuerbox',64,64,0),(S+'boxcover.stl','10_Bedienplatte',-64,-64,0),(S+'wheel.stl','05_Schaltrad',64,-64,0)]),
+ ('6 Blindkappe (nur mechanische Version)',[(S+'cap.stl','12_Blindkappe',0,0,0)]),
 ],'#808080')

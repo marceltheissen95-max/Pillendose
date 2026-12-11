@@ -11,7 +11,8 @@
     TCRT5000 IR-Modul (Digitalausgang DO)    – schaut auf den Schlitzkranz des Napfs
     aktives Summer-Modul, 3-polig, mit Transistor (Low-Level-Trigger)
     Versorgung über USB-C (5-V-Netzteil, Kabel oben an der Bedienplatte)
-  Alle Module laufen an 3V3 vom RP2040-Zero.
+  Alle Module laufen an 3V3 vom RP2040-Zero. 3V3 und GND gibt es nur je einmal an der Stiftleiste:
+  verteilt über zwei Hebelklemmen (WAGO 221-415), Dupont-Kabel dafür halbiert und abisoliert.
 
   Fachsensor: In Ruhestellung steht ein Schlitz unter dem Sensor (DO = HIGH, nichts reflektiert).
   Beim Weiterschalten läuft genau ein Steg darunter durch (DO = LOW). Jede LOW-Phase = 1 Fach.
@@ -41,6 +42,8 @@
 #include <Adafruit_ST7789.h>
 
 // ---------------- Pins RP2040-Zero ----------------
+// Nur Pins an den beiden Stiftleisten (GP0-GP8, GP14, GP15, GP26-GP29). GP9-GP13 liegen als Lötpunkte
+// an der Unterkante und sind ohne Löten nicht erreichbar.
 const uint8_t PIN_TFT_SCK  = 2;   // TFT "SCL"/"SCK"  (SPI0 SCK)
 const uint8_t PIN_TFT_MOSI = 3;   // TFT "SDA"/"MOSI" (SPI0 TX)
 const uint8_t PIN_TFT_DC   = 4;   // TFT "DC"/"RS"
@@ -50,11 +53,11 @@ const uint8_t PIN_TFT_BL   = 7;   // TFT "BLK"/"BL" (Hintergrundlicht)
 const uint8_t PIN_SDA      = 0;   // DS3231 SDA (I2C0)
 const uint8_t PIN_SCL      = 1;   // DS3231 SCL
 const uint8_t PIN_ENC_A    = 8;   // Drehgeber A (am Modul oft "A", "S1" oder "CLK")
-const uint8_t PIN_ENC_B    = 9;   // Drehgeber B ("B", "S2" oder "DT")
-const uint8_t PIN_ENC_SW   = 10;  // Drehgeber drücken ("PUSH", "SW")
-const uint8_t PIN_KEY      = 11;  // zusätzlicher Taster am Modul ("KEY", "K0") = Zurück
-const uint8_t PIN_SENSOR   = 12;  // TCRT5000 DO
-const uint8_t PIN_BUZZER   = 13;  // Summer-Modul I/O
+const uint8_t PIN_ENC_B    = 14;  // Drehgeber B ("B", "S2" oder "DT")
+const uint8_t PIN_ENC_SW   = 15;  // Drehgeber drücken ("PUSH", "SW")
+const uint8_t PIN_KEY      = 26;  // zusätzlicher Taster am Modul ("KEY", "K0") = Zurück
+const uint8_t PIN_SENSOR   = 27;  // TCRT5000 DO
+const uint8_t PIN_BUZZER   = 28;  // Summer-Modul I/O
 const bool    BUZ_ACTIVE_LOW = true;   // Low-Level-Trigger-Modul; bei High-Level-Modul false
 
 // ---------------- Konstanten ----------------

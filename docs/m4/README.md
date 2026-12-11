@@ -84,12 +84,13 @@ Abschließen stört die Erinnerung nicht: Der Alarm hört auf, sobald die Taste 
 | 04 | Deckel (Ring) | `lid.stl` | Ø 206 × 22 | klar | 1 h 20 / 43 g | (0,20 lassen) | – | Oberseite unten |
 | 09 | Steuerbox | `box.stl` | Ø 114 × 30 | schwarz | 1 h 15 / 34 g | 1 h 05 | – | Boden unten |
 | 10 | Bedienplatte | `boxcover.stl` | Ø 108 × 12 | schwarz | 45 min / 17 g | 40 min | – | Oberseite unten |
+| 12 | Blindkappe (nur ohne Steuerbox) | `cap.stl` | Ø 114 × 14 | beliebig | 50 min / 26 g | | – | Oberseite unten |
 | 05 | Schaltrad mit Welle | `wheel.stl` | Ø 107 × 34 | schwarz | 1 h 50 / 34 g | 1 h 30 | – | Zahnseite unten |
 | 06 | Rastbolzen | `plunger.stl` | 14 × 7 × 4,4 | schwarz | 2 min | | – | |
 | 07 | Taste | `slider.stl` | 23 × 101 × 14 | orange | 20 min / 6 g | 15 min | – | |
 | 08 | Ausgabeschale | `tray.stl` | 70 × 50 × 18 | orange | 25 min / 14 g | 20 min | – | |
 
-Fertiges Bambu-Studio-Projekt: **`Pillendose_M4_alle_Teile.3mf`**, eine Datei mit 5 Platten (Farben egal, die
+Fertiges Bambu-Studio-Projekt: **`Pillendose_M4_alle_Teile.3mf`**, eine Datei mit 6 Platten (Farben egal, die
 kleinen Teile liegen in den offenen Mitten der Ringteile):
 
 | Platte | Teile | 0,20 mm |
@@ -99,6 +100,7 @@ kleinen Teile liegen in den offenen Mitten der Ringteile):
 | 3 | Fächerring + Taste (in der Mitte) | 3 h 50 |
 | 4 | Deckel + Ausgabeschale (in der Mitte) – Deckel in klarem PETG mit 0,20 mm | 1 h 45 |
 | 5 | Napf, Steuerbox, Bedienplatte, Schaltrad | 6 h 15 |
+| 6 | Blindkappe (nur für die mechanische Version) | 50 min |
 
 Beim Öffnen „Projekt laden“ wählen. Die Einzel-STL liegen weiter in `cad/stl-m4/` (für Ersatzteile).
 
@@ -123,37 +125,24 @@ Steuerbox (alles gesteckt, kein Löten):
 * Dupont-Kabel Buchse–Buchse, 10 cm
 * USB-C-Kabel + 5-V-Netzteil
 
-| RP2040-Zero | an |
-|---|---|
-| GP2 / GP3 | TFT SCL (SCK) / SDA (MOSI) |
-| GP4 / GP5 / GP6 / GP7 | TFT DC / CS / RES / BLK |
-| GP0 / GP1 | DS3231 SDA / SCL |
-| GP8 / GP9 / GP10 | Drehgeber A / B / Drücken |
-| GP11 | Taster am Modul (Zurück) |
-| GP12 | TCRT5000 DO |
-| GP13 | Summer I/O |
-| 3V3 / GND | VCC / GND aller Module |
+* 2 Hebelklemmen WAGO 221-415 für 3V3 und GND (der RP2040-Zero hat beide nur einmal)
+
+Pinbelegung und Verkabelungsplan: siehe **Anleitung 2** (GP9–GP13 sind beim RP2040-Zero nur Lötpunkte und
+werden nicht benutzt).
 
 ## Zusammenbau
 
 ![Explosionsansicht](explosion.png)
 
-1. **Sockel:** Rastbolzen mit Feder in den Kanal legen, Bolzen nach außen drücken und einen Stift (Büroklammer)
-   quer durch das kleine Loch stecken. Schaltrad auf den Lagerzapfen setzen, Stift ziehen.
-   Taste mit Feder von innen zwischen die Schienen legen, die Kappe schaut vorne links durch den Schlitz.
-2. **Fachboden:** von oben aufsetzen (die Mitte ist offen), Rutsche vorne in die Aussparung.
-   Herunterdrücken, bis die 4 Rastzungen klicken.
-3. **Napf** auf die Welle stecken (Passfeder hinten), dann den **Fächerring** auflegen, bis die Mitnehmer einrasten.
-   Den Ring so drehen, dass das Blindfach vor dem Fenster steht.
-4. **Steuerbox bestücken:** TCRT5000 mit dem Sensorkopf nach unten in den Köcher drücken (rastet unter den
-   Leisten), DS3231 mit der Batterie nach unten in den Rahmen, RP2040-Zero mit USB-C nach oben und den Stiften nach
-   vorne in den Fuß hinten. Summer in den Ring der Bedienplatte, TFT-Modul zwischen die Halteleisten klicken.
-   Verkabeln (Tabelle oben), Bedienplatte in die Box klicken.
-5. Fächer befüllen, **Deckel** aufdrücken (Lasche über die Öse). **Steuerbox** von oben in den Deckel drücken, bis
-   die Nasen klicken (Kerbe hinten).
-6. **Ausgabeschale** von oben auf den Schwalbenschwanz unter der Rutsche schieben.
-7. **Firmware** aufspielen (Arduino IDE, Board „Waveshare RP2040 Zero“, siehe Kopf der .ino-Datei). Im Menü
-   „Sensor testen“ das Poti am TCRT5000 so einstellen, dass „Steg“ und „Schlitz“ beim Weiterschalten wechseln.
+Zwei Schritt-für-Schritt-Anleitungen mit Bildern:
+
+* **Anleitung 1 – Mechanik** (`Anleitung-1-Mechanik.md` / `.pdf`): Sockel, Schaltwerk, Trog, Napf, Fächerring,
+  Deckel, Blindkappe, Ausgabeschale. Funktioniert ohne Strom.
+* **Anleitung 2 – Steuerbox** (`Anleitung-2-Steuerbox.md` / `.pdf`): Firmware, Module einsetzen, Verkabelung,
+  Blindkappe gegen Steuerbox tauschen, Einstellen.
+
+Für die rein mechanische Version gibt es die **Blindkappe** (`cap.stl`, 50 min, 26 g): gleicher Kragen und gleiche
+Rastnasen wie die Steuerbox, verschließt die Deckelmitte.
 
 ## Offen / beim Probedruck prüfen
 

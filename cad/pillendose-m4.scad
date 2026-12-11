@@ -23,6 +23,7 @@
 //    "lid"      Deckel (transparent, Ring, klickt auf die Außenwand; Steuerbox sitzt in der Mitte)
 //    "box"      Steuerbox (in den Deckel versenkt): RP2040-Zero, DS3231, Summer, IR-Sensor
 //    "boxcover" Bedienplatte der Steuerbox mit 2,0"-TFT + Drehknopf
+//    "cap"      Blindkappe für die rein mechanische Version (statt Steuerbox)
 //    "tray"     Ausgabeschale (Schwalbenschwanz, von oben einschieben)
 //    "wheel", "plunger", "slider"   Schaltwerk wie M3 (Taste: Kappe an neuen Radius angepasst)
 //    "assembly" / "exploded" / "section" / "pressed"   Ansichten
@@ -414,6 +415,7 @@ else if (M4PART == "carousel")  translate([0,0,Z_TOP]) rotate([180,0,0]) carouse
 else if (M4PART == "lid")       translate([0,0,Z_WALL + LID_T]) rotate([180,0,0]) lid4();
 else if (M4PART == "tray")      tray_local();
 else if (M4PART == "napf")      translate([0,0,-HUB_Z]) napf();                               // aufrecht
+else if (M4PART == "cap")       translate([0,0,BOX_TOP]) rotate([180,0,0]) cap4();             // Oberseite auf dem Bett
 else if (M4PART == "box")       translate([0,0,-BOX_Z0]) box();                               // Boden auf dem Bett
 else if (M4PART == "boxcover")  translate([0,0,BOX_TOP]) rotate([180,0,0]) boxcover();       // Oberseite auf dem Bett
 else if (M4PART == "wheel")     wheel();

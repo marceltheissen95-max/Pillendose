@@ -194,3 +194,28 @@ module boxcover() translate([0,0,BOX_Z0]) {
         translate([0, -BOX_R + 8, BH - 0.6]) linear_extrude(1) polygon([[-3,0],[3,0],[0,-3]]);
     }
 }
+
+// ---------------------------------------------------------------------
+//  BLINDKAPPE für die rein mechanische Version (statt Steuerbox)
+//  gleicher Kragen und gleiche Rastnasen wie die Box, nur 14 mm tief. Druck: Oberseite auf dem Bett.
+// ---------------------------------------------------------------------
+CAP_D = 14;
+module cap4() {
+    zw = Z_WALL;
+    difference() {
+        union() {
+            translate([0,0,BOX_TOP - CAP_D]) cylinder(r = BOX_R, h = CAP_D, $fn = 256);
+            rotate_extrude($fn = 256) polygon([[BOX_R - 1, zw - 0.25], [BOX_R, zw - 0.25], [LID_IR + LID_T - 0.05, BOX_TOP], [BOX_R - 1, BOX_TOP]]);
+            tang_box(BOX_KEY_A, BOX_R - 1, 4, zw + 0.1, BOX_TOP - zw - 0.1, LID_IR + LID_T + 0.8 - BOX_R + 1);
+            for (a = BOX_SN) rotate(a) translate([0, 0, zw - 0.7]) rotate([90,0,0])
+                linear_extrude(9, center = true) polygon([[BOX_R - EPS, -2.2], [BOX_R + 0.9, -0.5], [BOX_R + 0.9, 0], [BOX_R - EPS, 0]]);
+        }
+        translate([0,0,BOX_TOP - CAP_D - 1]) cylinder(r = BOX_R - 1.2, h = CAP_D + 1 - 1.6, $fn = 256);
+        for (a = BOX_SN) rotate(a) {
+            for (s = [-1, 1]) translate([BOX_R - 3, s*6 - 0.5, zw - 12]) cube([5, 1, 11.8]);
+            translate([BOX_R - 3, -6, zw - 0.7]) cube([5, 12, 0.45]);
+        }
+        // Pfeil "vorne"
+        translate([0, -BOX_R + 10, BOX_TOP - 0.6]) linear_extrude(1) polygon([[-5,0],[5,0],[0,-5]]);
+    }
+}
