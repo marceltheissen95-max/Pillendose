@@ -18,11 +18,13 @@
 //  Teile (Auswahl über M4PART), alle für Bambu Lab A1, PETG, ohne Stützen:
 //    "sockel"   Unterteil: Boden mit Schaltwerk-Führungen, Rand mit 4 Rastzungen
 //    "trog"     Fachboden: Deckplatte, 45°-Kegel, Außenwand mit Auswurffenster und Rutsche
-//    "carousel" Fächerrad (28 Fächer + Blindfach, kopfüber drucken)
-//    "lid"      Deckel (transparent, klickt auf die Außenwand)
+//    "carousel" Fächerring (28 Fächer + Blindfach, kopfüber drucken)
+//    "napf"     Napf in der Mitte des Fächerrings: Nabe, Mitnehmer, Sensorkranz (aufrecht drucken)
+//    "lid"      Deckel (transparent, Ring, klickt auf die Außenwand; Steuerbox sitzt in der Mitte)
+//    "box"      Steuerbox (in den Deckel versenkt): RP2040-Zero, DS3231, Summer, IR-Sensor
+//    "boxcover" Bedienplatte der Steuerbox mit 2,0"-TFT + Drehknopf
 //    "tray"     Ausgabeschale (Schwalbenschwanz, von oben einschieben)
 //    "wheel", "plunger", "slider"   Schaltwerk wie M3 (Taste: Kappe an neuen Radius angepasst)
-//    "erkerlid"  Deckel des Elektronik-Erkers (Erker selbst ist Teil des Sockels)
 //    "assembly" / "exploded" / "section" / "pressed"   Ansichten
 //
 //  Export:  openscad -D 'M4PART="trog"' -o trog.stl pillendose-m4.scad
@@ -54,7 +56,7 @@ CONE_T  = 1.2;     // Kegelwand (senkrecht zur Fläche, 3 Linien)
 CL      = 0.6;     // Luft Rippe <-> Kegel / Wand
 POCKET4 = 45;      // Fachhöhe über der Kegelkante außen -> 17,5 cm³ (siehe fach_volumen())
 Z_TOP   = Z0 + SLOPE_Z + POCKET4 + 1;   // Oberkante Fächerrad
-Z_WALL  = Z_TOP + 0.8;                  // Oberkante Trogwand (Deckel liegt auf)
+Z_WALL  = Z_TOP + 1.6;                  // Oberkante Trogwand (Deckel liegt auf; Platz für die Rastnasen der Steuerbox)
 FL_W    = 5;       // Nummernkranz oben außen
 WIN_H   = 24;      // Höhe Auswurffenster
 function zc(r) = Z0 + SLOPE_Z + (R_W - r);      // Kegeloberfläche
@@ -64,7 +66,7 @@ SPOUT_A = WIN_A + 1.6/(PI*R_W/180)*1.0 + 1.0;   // Rutsche mit Seitenwangen
 function zl(r) = Z0 + SLOPE_Z - (r - R_W);      // Rutschenlinie (45° nach außen)
 
 /* [Verriegelung Deckel] */
-LOCK_A    = -150;    // Lage der Lasche (vorne links neben der Taste, frei von Fenster und Erker)
+LOCK_A    = -150;    // Lage der Lasche (vorne links neben der Taste, frei vom Fenster)
 LOCK_HOLE = true;    // Loch Ø 5 in der Öse für Vorhängeschloss/Plombe (false = Öse ohne Loch)
 LOCK_W    = 22;      // Breite der Deckellasche
 LOCK_H    = 14;      // Länge der Deckellasche unter der Schürze
@@ -72,9 +74,6 @@ LOCK_H    = 14;      // Länge der Deckellasche unter der Schürze
 TONGUES = [10, 90, 170, 215];   // Rastzungen Sockel -> Trog (Winkel)
 RIM_H   = 6;                    // Sockelrand ragt über Z0 (Führung + Rastung)
 TRAY_R  = R3 + 4.4;             // Rückfläche Ausgabeschale
-ERK_A   = -35;                  // Elektronik-Erker vorne rechts
-ERK     = [84, 40, 56];         // Breite, Tiefe vor der Sockelwand, Höhe
-EW      = 1.6;                  // Wand Erker
 DT      = [14, 20, 3.5];        // Schwalbenschwanz: Breite innen, außen, Tiefe
 DT_CL   = 0.3;
 
@@ -150,8 +149,6 @@ module sockel() {
                 translate([R3 - WALL3 - EPS, -6, Z0 - 5]) cube([EPS, 12, 1]);
             }
             sockel_chute();
-            erker();
-            cable_clips4();
         }
         // Tastenschlitz (oben offen, die Trogwand dahinter schließt ihn ab)
         mirror([1,0,0]) translate([SL_X[0] - 0.6, -R3 - 1, Z0 + SL_Z[0] - 0.4]) cube([SL_X[1] - SL_X[0] + 1.2, 30, 40]);
@@ -162,8 +159,6 @@ module sockel() {
             translate([R3 - WALL3 - 1, -6, Z0 + 2]) cube([WALL3 + 2, 12, 2.6]);               // Fenster für die Rastnase
             for (s = [-1, 1]) translate([R3 - WALL3 - 1, s*7 - 0.6, Z0 - 6]) cube([WALL3 + 2, 1.2, 20]);
         }
-        erker_void();
-        // Schallschlitze nicht nötig (Summer sitzt im Modul)
     }
 }
 // Rutschenblock vorne außen: setzt die 45°-Rutsche fort, trägt den Schwalbenschwanz der Schale
@@ -266,13 +261,8 @@ module rib2d() polygon([[R_IN4 - 0.6, zc(R_IN4 - 0.6) + CL], [R_P, zc(R_P) + CL]
 module carousel4() {
     difference() {
         union() {
-            // Nabe
-            translate([0,0,HUB_Z]) cylinder(d = 24, h = Z_TOP - HUB_Z);
-            // Nabenscheibe oben mit 5 Speichen
-            translate([0,0,Z_TOP - 1.6]) difference() {
-                cylinder(r = R_IN4, h = 1.6, $fn = 256);
-                for (k = [0:4]) rotate(KEY_A + 36 + k*72) translate([0,0,-1]) wedge(16, R_IN4 - 5, -26, 26, 4);
-            }
+            // Kragen innen oben: liegt auf der Wand des Napfs, Nuten für dessen Mitnehmer
+            translate([0,0,Z_TOP - 1.6]) annulus(BOWL_I, R_IN4 - 0.5, 1.6);
             // Innenring
             rotate_extrude($fn = 256) polygon([[R_IN4 - 1.2, zc(R_IN4 - 1.2) + CL], [R_IN4, zc(R_IN4 - 1.2) + CL], [R_IN4, Z_TOP], [R_IN4 - 1.2, Z_TOP]]);
             // Trennrippen
@@ -289,16 +279,12 @@ module carousel4() {
                 sector2d(R_P + 1, FRONT - SECT/2, FRONT + SECT/2);
             }
         }
-        // Bohrung für die Welle mit Nut
-        translate([0,0,HUB_Z - EPS]) cylinder(d = SH_D + 2*FIT, h = SH_TOP - DECK_T - GAP + 0.6);
-        translate([0,0,HUB_Z - EPS]) rotate(KEY_A) translate([0, -KEY_W/2 - FIT, 0]) cube([KEY_R + FIT, KEY_W + 2*FIT, SH_TOP - DECK_T - GAP + 0.6]);
-        translate([0,0,HUB_Z - EPS]) cylinder(d1 = SH_D + 2, d2 = SH_D + 2*FIT, h = 1);
+        // Nuten für die Mitnehmer des Napfs
+        for (a = DRV_A) rotate(a) translate([BOWL_I - 0.5, -DRV_W/2 - 0.3, Z_TOP - 2]) cube([BOWL_O - BOWL_I + 0.8, DRV_W + 0.6, 3]);
         // Fachnummern
         for (i = [1:N-1]) rotate(FRONT + i*SECT) translate([R_P - FL_W/2, 0, Z_TOP - 0.6]) rotate(90)
             linear_extrude(1) text(str(i), size = 3.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
         rotate(FRONT) translate([R_P - FL_W/2, 0, Z_TOP - 0.6]) cylinder(d = 3, h = 1);
-        // Griffmulden in der Nabe (zum Herausheben)
-        translate([0,0,Z_TOP - 4]) cylinder(d = 14, h = 5);
     }
 }
 
@@ -320,8 +306,9 @@ module lid4() {
         }
         // Schlitz in der Lasche (unten offen) für die Öse
         rotate(LOCK_A) translate([R_TW - 1, -1.6, Z_WALL - LID_SK - LOCK_H - 1]) cube([4, 3.2, LOCK_H + 0.5]);
-        // Griffmulde
-        translate([0, -40, Z_WALL + LID_T - 0.6]) linear_extrude(1) offset(4) square([40, 4], center = true);
+        // Öffnung für die Steuerbox mit 45°-Senkung, Kerbe für die Verdrehsicherung (hinten)
+        rotate_extrude($fn = 256) polygon([[0, Z_WALL - 1], [LID_IR, Z_WALL - 1], [LID_IR, Z_WALL], [LID_IR + LID_T + 0.01, Z_WALL + LID_T + 0.01], [0, Z_WALL + LID_T + 0.01]]);
+        rotate(BOX_KEY_A) translate([LID_IR - 1, -2.3, Z_WALL - 1]) cube([LID_T + 2.2, 4.6, 3]);
         // Schlitze in der Schürze -> federnde Abschnitte (nicht an der Lasche)
         for (a = [15:30:359]) rotate(a) translate([R_TW - 1, -0.5, Z_WALL - LID_SK - 1]) cube([4, 1, LID_SK - 0.5]);
     }
@@ -360,73 +347,7 @@ module tray_local() {
 }
 module tray_inplace() at_angle(-90, TRAY_R) tray_local();
 
-// =====================================================================
-//  ELEKTRONIK-ERKER (Teil des Sockels, vorne rechts): Nano auf Mini-Steckbrett, DS3231, Summer,
-//  OLED + Drehgeber in der Front. Oben ein Klickdeckel. Lokal: y radial nach außen, x quer.
-// =====================================================================
-ERK_F  = R3 + ERK[1];          // Außenfläche Front
-BB     = [47.4, 35.4];         // Mini-Steckbrett 170 Kontakte (47 x 35) + Spiel
-BB_C   = [-12, R3 + 0.2 + 1.2 + BB[1]/2];
-OLED_C = [-14, ERK[2] - 18];   // Display (x, z) in der Front
-ENC_C  = [22, ERK[2] - 20];    // Drehgeber (x, z)
-module erker_outer2d() intersection() {
-    translate([-ERK[0]/2, R3 - 30]) square([ERK[0], ERK_F - R3 + 30]);
-    difference() { square(400, center = true); circle(r = R3 - WALL3, $fn = 256); }
-}
-module erker_inner2d() intersection() {
-    translate([-ERK[0]/2 + EW, R3 - 31]) square([ERK[0] - 2*EW, ERK_F - EW - R3 + 31]);
-    difference() { square(400, center = true); circle(r = R3, $fn = 256); }
-}
-module erker() at_angle(ERK_A, 0) {
-    difference() {
-        linear_extrude(ERK[2]) erker_outer2d();
-        translate([0,0,1.6]) linear_extrude(ERK[2]) erker_inner2d();
-    }
-    // Mulde für das Steckbrett (Rand 3 mm, Brett klemmt)
-    translate([BB_C[0], BB_C[1], 1.6 - EPS]) linear_extrude(3) difference() {
-        square([BB[0] + 2.4, BB[1] + 2.4], center = true); square([BB[0], BB[1]], center = true);
-    }
-    // Nuten für die DS3231-Platine (38 x 22), steht hochkant an der rechten Wand
-    for (dy = [0, 38.6]) translate([ERK[0]/2 - EW - 5 + EPS, R3 + 2 + dy, 1.6 - EPS]) mirror([0, dy > 0 ? 0 : 1, 0]) difference() {
-        translate([0, -1, 0]) cube([5, 3, 26]); translate([1.6, -1 - EPS, 2]) cube([1.8, 1.2, 30]);
-    }
-    // OLED-Rahmen innen an der Front
-    translate([OLED_C[0], ERK_F - EW, OLED_C[1]]) mirror([0,1,0]) oled_frame();
-}
-module erker_void() at_angle(ERK_A, 0) {
-    // Front: Sichtfenster OLED, Drehgeber mit Verdrehsicherung
-    translate([OLED_C[0] - 25.5/2, ERK_F - EW - 1, OLED_C[1] + 2.5 - 14.5/2]) cube([25.5, EW + 2, 14.5]);
-    translate([ENC_C[0], ERK_F + 1, ENC_C[1]]) rotate([90,0,0]) cylinder(d = 7.4, h = EW + 2, $fn = 40);
-    translate([ENC_C[0] + 6.5, ERK_F - EW - 0.5, ENC_C[1] - 1.25]) cube([1.6, EW + 1, 2.5]);
-    // USB-Buchse des Nano (linke Seite), Schallschlitze (linke Seite oben)
-    translate([-ERK[0]/2 - 1, BB_C[1] - 8, 6]) cube([EW + 2, 16, 13]);
-    for (i = [0:3]) translate([-ERK[0]/2 - 1, ERK_F - 10 - i*5, 30]) cube([EW + 2, 2.4, 16]);
-    // Kabeldurchführung vom Sockel-Inneren (Reed)
-    translate([-6, R3 - 6, 4]) cube([12, 10, 7]);
-    // Rastfenster für den Deckel in den Seitenwänden
-    for (s = [-1, 1]) translate([s*(ERK[0]/2 - EW/2), ERK_F - 14, ERK[2] - 3.3]) cube([EW + 2, 14, 2.0], center = true);
-}
-module erkerlid() at_angle(ERK_A, 0) {
-    translate([0,0,ERK[2]]) linear_extrude(1.6) offset(delta = -0.2) erker_outer2d();
-    for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) translate([ERK[0]/2 - EW - 0.3, ERK_F - 14 - 6, 0]) {
-        translate([-1.4, 0, ERK[2] - 7]) cube([1.4, 12, 7 + EPS]);
-        translate([0, 0, ERK[2] - 3.2]) rotate([90,0,0]) mirror([0,0,1]) linear_extrude(12)
-            polygon([[-EPS, -1.0], [0.7, -0.3], [0.7, 0.6], [-EPS, 0.6]]);
-    }
-    // Zentrierleiste hinten an der Front
-    translate([-10, ERK_F - EW - 0.3 - 1.2, ERK[2] - 3]) cube([4, 1.2, 3 + EPS]);
-}
-module oled_frame() {   // Platine liegt mit dem Glas an der Front (y = 0), Nasen halten sie
-    difference() {
-        translate([-OLED_PCB/2 - 1.2, -0.5, -OLED_PCB/2 - 1.2]) cube([OLED_PCB + 2.4, OLED_GL + 1.9, OLED_PCB + 2.4]);
-        translate([-OLED_PCB/2, -1, -OLED_PCB/2]) cube([OLED_PCB, OLED_GL + 5, OLED_PCB]);
-        translate([-OLED_PCB/2 + 3, -1, OLED_PCB/2 - 1]) cube([OLED_PCB - 6, OLED_GL + 5, 3]);
-    }
-    for (m = [0, 1]) mirror([m, 0, 0]) hull() {
-        translate([-OLED_PCB/2 - 0.01, OLED_GL + 0.05, -5]) cube([0.51, 0.01, 10]);
-        translate([-OLED_PCB/2 - 0.01, OLED_GL + 1.38, -5]) cube([0.02, 0.01, 10]);
-    }
-}
+include <pillendose-m4-box.scad>
 
 module m4_mechanism(press = 0) {
     rot = press * (SECT + 1.79) / STROKE;
@@ -443,9 +364,13 @@ module m4_assembly(ex = 0, press = 0, electronic = true) {
     m4_mechanism(press);
     color("lightgrey") translate([0,0,ex*0.6]) trog();
     color([0.95, 0.5, 0.15]) translate([0,0,ex*1.2]) rotate(-press*(SECT + 1.79)/STROKE) carousel4();
+    color([0.95, 0.62, 0.25]) translate([0,0,ex*0.9]) rotate(-press*(SECT + 1.79)/STROKE) napf();
     color("lightblue", 0.35) translate([0,0,ex*2.0]) lid4();
     color("white") translate([0, -ex*0.8, 0]) tray_inplace();
-    if (electronic) color("dimgray") translate([0,0,ex*0.8]) erkerlid();
+    if (electronic) {
+        color([0.25, 0.25, 0.28]) translate([0,0,ex*2.6]) box();
+        color([0.15, 0.15, 0.17]) translate([0,0,ex*3.2]) boxcover();
+    }
 }
 
 module cut2d() projection(cut = true) rotate([0, 0, 90]) rotate([0, 90, 0]) children();   // Schnitt x = 0: rechts = vorne, oben = oben
@@ -453,17 +378,22 @@ module m4_section2d(rot = 0) {
     color("dimgray")   cut2d() sockel();
     color("lightgrey") cut2d() trog();
     color([0.95, 0.5, 0.15]) cut2d() rotate(rot) carousel4();
+    color([0.95, 0.62, 0.25]) cut2d() rotate(rot) napf();
     color("lightblue") cut2d() lid4();
+    color([0.25, 0.25, 0.28]) cut2d() box();
+    color([0.15, 0.15, 0.17]) cut2d() boxcover();
     color("white")     cut2d() tray_inplace();
     color([0.95, 0.75, 0.15]) cut2d() translate([0,0,Z0]) mirror([1,0,0]) translate([0,0,WH_Z]) wheel_r();
 }
 
-if (M4PART == "sockel")         rotate(80) sockel();   // gedreht, damit es mit dem Erker auf das A1-Bett passt
+if (M4PART == "sockel")         sockel();
 else if (M4PART == "trog")      translate([0,0,-Z0]) trog();
 else if (M4PART == "carousel")  translate([0,0,Z_TOP]) rotate([180,0,0]) carousel4();      // kopfüber
 else if (M4PART == "lid")       translate([0,0,Z_WALL + LID_T]) rotate([180,0,0]) lid4();
 else if (M4PART == "tray")      tray_local();
-else if (M4PART == "erkerlid")  translate([0,0,ERK[2] + 1.6]) rotate([180,0,0]) rotate(90 - ERK_A) erkerlid();
+else if (M4PART == "napf")      translate([0,0,-HUB_Z]) napf();                               // aufrecht
+else if (M4PART == "box")       translate([0,0,-BOX_Z0]) box();                               // Boden auf dem Bett
+else if (M4PART == "boxcover")  translate([0,0,BOX_TOP]) rotate([180,0,0]) boxcover();       // Oberseite auf dem Bett
 else if (M4PART == "wheel")     wheel();
 else if (M4PART == "plunger")   translate([0,0,-(PL_TOP + 0.2)]) plunger();
 else if (M4PART == "slider")    translate([0,0,SL_Z[1]]) rotate([180,0,0]) slider();
@@ -471,4 +401,4 @@ else if (M4PART == "assembly")  m4_assembly(0);
 else if (M4PART == "exploded")  m4_assembly(40);
 else if (M4PART == "pressed")   m4_assembly(0, STROKE);
 else if (M4PART == "schnitt")   m4_section2d(0);
-else if (M4PART == "section")   difference() { m4_assembly(0, 0, false); translate([-300, -300, -1]) cube([300, 600, 200]); }
+else if (M4PART == "section")   difference() { m4_assembly(0, 0, true); translate([-300, -300, -1]) cube([300, 600, 200]); }

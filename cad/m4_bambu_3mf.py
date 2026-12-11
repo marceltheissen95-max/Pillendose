@@ -76,11 +76,12 @@ O=sys.argv[2] if len(sys.argv)>2 else '/tmp/gen/out/'; os.makedirs(O,exist_ok=Tr
 build(O+'Pillendose_M4_1_schwarz.3mf',[
  ('Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
  ('Fachboden (Trog)',[(S+'trog.stl','02_Trog',0,0,0)]),
- ('Schaltrad + Rastbolzen + Erkerdeckel',[(S+'wheel.stl','05_Schaltrad',-55,0,0),(S+'plunger.stl','06_Rastbolzen',55,50,0),(S+'erkerlid.stl','09_Erkerdeckel',55,-10,0)]),
+ ('Steuerbox + Schaltrad + Rastbolzen',[(S+'box.stl','09_Steuerbox',-62,0,0),(S+'wheel.stl','05_Schaltrad',64,0,0),(S+'plunger.stl','06_Rastbolzen',100,-95,0)]),
+ ('Bedienplatte',[(S+'boxcover.stl','10_Bedienplatte',0,0,0)]),
 ],'#1A1A1A')
 build(O+'Pillendose_M4_2_orange.3mf',[
- ('Fächerrad',[(S+'carousel.stl','03_Faecherrad',0,0,0)]),
- ('Taste + Ausgabeschale',[(S+'slider.stl','07_Taste',-40,0,0),(S+'tray.stl','08_Ausgabeschale',40,0,0)]),
+ ('Fächerring',[(S+'carousel.stl','03_Faecherring',0,0,0)]),
+ ('Napf + Taste + Ausgabeschale',[(S+'napf.stl','11_Napf',-62,0,0),(S+'slider.stl','07_Taste',25,0,0),(S+'tray.stl','08_Ausgabeschale',78,-60,0)]),
 ],'#FF6A13')
 build(O+'Pillendose_M4_3_transparent.3mf',[
  ('Deckel',[(S+'lid.stl','04_Deckel',0,0,0)]),
