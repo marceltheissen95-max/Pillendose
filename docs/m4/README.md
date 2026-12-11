@@ -18,7 +18,7 @@ Firmware: `firmware/pillendose-m4-steuerbox/`.
 | Elektronik | Steck-Panel in der Gehäusewand | **runde Steuerbox mittig im Deckel versenkt**, Bedienplatte bündig mit dem Deckel |
 | Steuerung | Arduino Nano, OLED 0,96", KY-040, Reed + Magnet | **RP2040-Zero, 2,0"-TFT mit Drehknopf, IR-Sensor zählt die Fächer** (kein Kabel nach unten) |
 | Deckel | Haube | **klarer Ring, mit Lasche und Öse für Vorhängeschloss oder Plombe** |
-| Druck (PrusaSlicer, 0,20 mm, 2 Wände, 15 %) | ca. 21 h, 700 g | **ca. 19 h, 500 g** inkl. Steuerbox |
+| Druck (PrusaSlicer, 2 Wände, 15 %) | ca. 21 h, 700 g | **0,20 mm: 17 h 40, 445 g · 0,28 mm: ca. 15 h · mit 0,6-mm-Düse: ca. 12 h 30** (inkl. Steuerbox) |
 
 ## So funktioniert der Auswurf
 
@@ -36,7 +36,7 @@ Außenwand, die das Fenster verschließt.
 
 Die Mitte des Fächerrings war leer. Dort sitzt jetzt die Steuerbox (Ø 111 mm, 30 mm tief), versenkt im Deckel:
 
-* **Napf** (neues Teil, orange): steckt auf der Welle und dreht den Fächerring über 5 Mitnehmer. Er trägt unten
+* **Napf** (neues Teil, orange): steckt auf der Welle (sitzt oben auf dem Wellenende) und dreht den Fächerring über 5 Mitnehmer. Sein Boden deckt das Schaltwerk ab, deshalb hat der Trog keine eigene Deckplatte mehr. Er trägt unten
   einen Kranz mit 29 Schlitzen. Bisher war die Nabe Teil des Fächerrads, jetzt ist das Rad zweiteilig, damit die
   Mitte frei wird und beide Teile ohne Stützen druckbar sind.
 * **Steuerbox** (schwarz): steht still. Ein 45°-Kragen liegt in der Senkung des Deckels, 3 Rastnasen klicken unter
@@ -75,23 +75,28 @@ Abschließen stört die Erinnerung nicht: Der Alarm hört auf, sobald die Taste 
 
 ## Druckteile (Bambu Lab A1, PETG, keine Stützen, 0,20 mm Standard, 2 Wände, 15 %)
 
-| Nr | Teil | Datei | Maße [mm] | Farbe | Zeit / Filament | Lage |
-|---|---|---|---|---|---|---|
-| 01 | Sockel | `sockel.stl` | 206 × 214 × 23 | schwarz | 3 h 10 / 81 g | |
-| 02 | Fachboden (Trog) | `trog.stl` | Ø 203 × 52 | schwarz | 3 h 50 / 154 g | Deckplatte unten |
-| 03 | Fächerring | `carousel.stl` | Ø 199 × 45 | orange | 3 h 30 / 57 g | kopfüber (Nummern unten) |
-| 11 | Napf | `napf.stl` | Ø 116 × 48 | orange | 2 h 50 / 47 g | Boden unten |
-| 04 | Deckel (Ring) | `lid.stl` | Ø 206 × 22 | klar | 1 h 20 / 43 g | Oberseite unten |
-| 09 | Steuerbox | `box.stl` | Ø 114 × 30 | schwarz | 1 h 25 / 41 g | Boden unten |
-| 10 | Bedienplatte | `boxcover.stl` | Ø 108 × 12 | schwarz | 45 min / 17 g | Oberseite unten |
-| 05 | Schaltrad mit Welle | `wheel.stl` | Ø 107 × 34 | schwarz | 1 h 50 / 36 g | Zahnseite unten |
-| 06 | Rastbolzen | `plunger.stl` | 14 × 7 × 4,4 | schwarz | 2 min | |
-| 07 | Taste | `slider.stl` | 23 × 101 × 14 | orange | 20 min / 6 g | |
-| 08 | Ausgabeschale | `tray.stl` | 70 × 50 × 18 | orange | 25 min / 14 g | |
+| Nr | Teil | Datei | Maße [mm] | Farbe | 0,20 mm | 0,28 mm | 0,6-mm-Düse | Lage |
+|---|---|---|---|---|---|---|---|---|
+| 01 | Sockel | `sockel.stl` | 206 × 214 × 23 | schwarz | 3 h 00 / 73 g | 2 h 40 | 2 h 00 | |
+| 02 | Fachboden (Trog) | `trog.stl` | Ø 203 × 52 | schwarz | 2 h 45 / 117 g | 2 h 35 | 2 h 00 | Auflagering unten |
+| 03 | Fächerring | `carousel.stl` | Ø 199 × 45 | orange | 3 h 30 / 57 g | 2 h 45 | 2 h 00 | kopfüber (Nummern unten) |
+| 11 | Napf | `napf.stl` | Ø 116 × 48 | orange | 2 h 25 / 50 g | 2 h 00 | 1 h 25 | Boden unten |
+| 04 | Deckel (Ring) | `lid.stl` | Ø 206 × 22 | klar | 1 h 20 / 43 g | (0,20 lassen) | – | Oberseite unten |
+| 09 | Steuerbox | `box.stl` | Ø 114 × 30 | schwarz | 1 h 15 / 34 g | 1 h 05 | – | Boden unten |
+| 10 | Bedienplatte | `boxcover.stl` | Ø 108 × 12 | schwarz | 45 min / 17 g | 40 min | – | Oberseite unten |
+| 05 | Schaltrad mit Welle | `wheel.stl` | Ø 107 × 34 | schwarz | 1 h 50 / 34 g | 1 h 30 | – | Zahnseite unten |
+| 06 | Rastbolzen | `plunger.stl` | 14 × 7 × 4,4 | schwarz | 2 min | | – | |
+| 07 | Taste | `slider.stl` | 23 × 101 × 14 | orange | 20 min / 6 g | 15 min | – | |
+| 08 | Ausgabeschale | `tray.stl` | 70 × 50 × 18 | orange | 25 min / 14 g | 20 min | – | |
 
 Fertige Bambu-Studio-Projekte (Platten belegt): `Pillendose_M4_1_schwarz.3mf` (Sockel; Trog; Steuerbox + Schaltrad
 + Rastbolzen; Bedienplatte), `_2_orange.3mf` (Fächerring; Napf + Taste + Schale), `_3_transparent.3mf` (Deckel).
-Beim Öffnen „Projekt laden“ wählen. Schneller: Sockel, Trog und Fächerring mit 0,28 mm (spart ca. 1,5 h).
+Beim Öffnen „Projekt laden“ wählen.
+
+**Schneller drucken:** Alles mit „0.28mm Extra Draft“ außer dem Deckel (bleibt 0,20 mm, sonst wird er trüb):
+ca. 15 h. Noch schneller mit einer 0,6-mm-Düse (Zubehör, am A1 werkzeuglos zu wechseln) für Sockel, Trog,
+Fächerring und Napf bei 0,30 mm, die kleinen Teile mit der 0,4-mm-Düse und 0,28 mm: ca. 12 h 30.
+Schaltrad, Taste, Rastbolzen und Bedienplatte nicht mit 0,6 mm drucken (feine Rastnasen).
 
 ## Zukaufteile
 
@@ -127,7 +132,7 @@ Steuerbox (alles gesteckt, kein Löten):
 1. **Sockel:** Rastbolzen mit Feder in den Kanal legen, Bolzen nach außen drücken und einen Stift (Büroklammer)
    quer durch das kleine Loch stecken. Schaltrad auf den Lagerzapfen setzen, Stift ziehen.
    Taste mit Feder von innen zwischen die Schienen legen, die Kappe schaut vorne links durch den Schlitz.
-2. **Fachboden:** von oben aufsetzen, Rutsche vorne in die Aussparung, Welle durch das Loch in der Mitte.
+2. **Fachboden:** von oben aufsetzen (die Mitte ist offen), Rutsche vorne in die Aussparung.
    Herunterdrücken, bis die 4 Rastzungen klicken.
 3. **Napf** auf die Welle stecken (Passfeder hinten), dann den **Fächerring** auflegen, bis die Mitnehmer einrasten.
    Den Ring so drehen, dass das Blindfach vor dem Fenster steht.
@@ -150,3 +155,7 @@ Steuerbox (alles gesteckt, kein Löten):
 * Der TCRT5000 ist ca. 1,6 mm über dem Schlitzkranz. Wechselt die Anzeige nicht sauber, das Poti nachstellen.
 * Kollisionsprüfung im CAD: keine Überschneidung zwischen allen Teilen, in Ruhe und mit voll gedrückter Taste.
 * Der Reed-Rahmen im Sockel wird nicht mehr gebraucht und kann leer bleiben.
+* Sparrunde (11.12.): Trog ohne Deckplatte und innere Schürze, Fenster im Sockelboden unter dem Schaltrad und
+  im Boden der Steuerbox, größere Erleichterungen im Schaltrad. Tragende Teile (Außenwand, Kegel, Rastzungen,
+  Rippen, Napfwand) sind unverändert. Das Schaltrad wird jetzt nur noch vom Napf (und darüber von der Steuerbox)
+  am Abheben gehindert (ca. 1 mm Spiel nach oben, ähnlich wie bisher unter der Deckplatte).

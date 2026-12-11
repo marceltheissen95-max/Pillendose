@@ -150,6 +150,8 @@ module sockel() {
             }
             sockel_chute();
         }
+        // Fenster im Boden unter dem Schaltrad (das Rad läuft nur auf dem Bund am Zapfen)
+        for (k = [0:4]) rotate(18 + k*72) translate([0,0,-1]) wedge(16, 42, -27, 27, PL_T + 2);
         // Tastenschlitz (oben offen, die Trogwand dahinter schließt ihn ab)
         mirror([1,0,0]) translate([SL_X[0] - 0.6, -R3 - 1, Z0 + SL_Z[0] - 0.4]) cube([SL_X[1] - SL_X[0] + 1.2, 30, 40]);
         // Aussparung für die Rutsche des Trogs (zugleich Verdrehsicherung)
@@ -194,15 +196,12 @@ module cable_clips4() {
 module trog() {
     difference() {
         union() {
-            translate([0,0,Z0]) cylinder(r = R_IN4 - 2, h = DECK_T, $fn = 256);         // Deckplatte innen
             translate([0,0,Z0]) annulus(R_W - 4, R_TW, DECK_T);                           // Auflagering außen (liegt auf den Konsolen)
             // Kegel als Ring mit dreieckigem, hohlem Querschnitt + innere Schürze
             rotate_extrude($fn = 256) difference() {
                 polygon([[R_IN4 - 3.2, Z0 + 1], [R_W + 0.5, Z0 + 1], [R_W + 0.5, Z0 + SLOPE_Z], [R_IN4 - 2, zc(R_IN4 - 2)], [R_IN4 - 3.2, zc(R_IN4 - 2)]]);
                 polygon([[R_IN4 - 2, Z0 - 1], [R_W - 4, Z0 - 1], [R_W - 4, Z0 + DECK_T], [R_W - 4 - 0.01, zc(R_W - 4) - CONE_T*sqrt(2)], [R_IN4 - 2, zc(R_IN4 - 2) - CONE_T*sqrt(2)]]);
             }
-            // Anlaufring für die Nabe des Fächerrads
-            translate([0,0,Z0 + DECK_T - EPS]) annulus(SH_D/2 + 2, 12, 0.6 + EPS);
             // Außenwand
             translate([0,0,Z0]) annulus(R_W, R_TW, Z_WALL - Z0);
             // Rastnasen für die Sockel-Zungen (unten 45° Einführschräge, oben Haltekante)
@@ -242,13 +241,10 @@ module trog() {
         }
         // Auswurffenster
         translate([0,0,zc(R_W) - 0.3]) linear_extrude(WIN_H) sector2d(R3 + 5, -90 - WIN_A, -90 + WIN_A, R_W - 0.01);
-        // Wellenloch + Nut für die Passfeder
-        translate([0,0,Z0 - 1]) cylinder(d = SH_D + 0.8, h = 10);
-        translate([0,0,Z0 - 1]) rotate(KEY_A) translate([0, -KEY_W/2 - 0.4, 0]) cube([KEY_R + 0.6, KEY_W + 0.8, 10]);
-        // Pfeil "vorne" auf der Deckplatte
-        translate([0, -R_IN4 + 8, Z0 + DECK_T - 0.6]) linear_extrude(1) polygon([[-3,0],[3,0],[0,-3]]);
-        // Erleichterungen in der Deckplatte (nicht über der Taste/Rastung)
-        for (k = [0:4]) rotate(KEY_A + 36 + k*72) translate([0,0,Z0 - 1]) wedge(16, R_IN4 - 9, -24, 24, DECK_T + 2);
+        // Mitte offen: keine Deckplatte und keine innere Schürze mehr (der Napf deckt das Schaltwerk ab
+        // und sitzt auf der Welle). Kegel-Innenkante mit 45°-Fase, stützenfrei.
+        rotate_extrude($fn = 256) polygon([[0, Z0 - 1], [R_IN4 - 1.9, Z0 - 1], [R_IN4 - 1.9, zc(R_IN4 - 2) - CONE_T*sqrt(2)],
+            [R_IN4 - 3.3, zc(R_IN4 - 2) - CONE_T*sqrt(2) + 1.4], [0, zc(R_IN4 - 2) - CONE_T*sqrt(2) + 1.4]]);
     }
 }
 
@@ -256,7 +252,7 @@ module trog() {
 //  FÄCHERRAD: Rippen ohne Boden, laufen 0,6 mm über dem Kegel.
 //  Druck: Oberseite auf dem Bett (kopfüber), keine Stützen.
 // =====================================================================
-HUB_Z = Z0 + DECK_T + 0.6;   // Nabe läuft auf dem Anlaufring der Deckplatte
+HUB_Z = Z0 + DECK_T + 0.6;   // Unterkante Napf (sitzt mit der Bohrung auf dem Wellenende)
 module rib2d() polygon([[R_IN4 - 0.6, zc(R_IN4 - 0.6) + CL], [R_P, zc(R_P) + CL], [R_P, Z_TOP], [R_IN4 - 0.6, Z_TOP]]);
 module carousel4() {
     difference() {
@@ -348,6 +344,32 @@ module tray_local() {
 module tray_inplace() at_angle(-90, TRAY_R) tray_local();
 
 include <pillendose-m4-box.scad>
+
+
+// Schaltrad aus M2 mit größeren Erleichterungen (Kranz außen bleibt 6 mm breit, 6 Speichen ≥ 14 mm)
+module wheel_r() {
+    difference() {
+        union() {
+            linear_extrude(DET_H + EPS) detent_profile();
+            translate([0,0,DET_H]) linear_extrude(TR_H) wheel_profile();
+            translate([0,0,-0.3]) cylinder(d = 14, h = 0.3 + EPS);
+            cylinder(d = SH_D, h = SH_TOP - WH_Z);
+            translate([0,0,DECK_T + 0.5 - WH_Z]) rotate(KEY_A)
+                translate([0, -KEY_W/2, 0]) cube([KEY_R, KEY_W, SH_TOP - DECK_T - 0.5]);
+        }
+        translate([0,0,-1]) cylinder(d = 6 + 2*FIT, h = 6.5);
+        translate([0,0,-0.3-EPS]) cylinder(d1 = 7.4, d2 = 6.4, h = 0.6);
+        for (k = [0:5]) rotate(k*60 + 30) translate([0,0,-1])
+            linear_extrude(DET_H + TR_H + 2) hull() {
+                translate([14.5, 0]) circle(d = 8);
+                translate([34, 0]) circle(d = 16);
+            }
+        translate([0,0,SH_TOP - WH_Z - 1]) difference() {
+            cylinder(d = SH_D + 2, h = 2);
+            cylinder(d1 = SH_D, d2 = SH_D - 2, h = 1 + EPS);
+        }
+    }
+}
 
 module m4_mechanism(press = 0) {
     rot = press * (SECT + 1.79) / STROKE;

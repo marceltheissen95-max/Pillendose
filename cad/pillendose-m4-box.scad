@@ -15,7 +15,8 @@
 // =====================================================================
 
 /* [Napf] */
-HUB_TOP4 = HUB_Z + (SH_TOP - DECK_T - GAP + 0.6) + 1.6;   // Nabe oben geschlossen
+NAPF_BORE = SH_TOP - (HUB_Z - Z0);                    // Bohrung endet auf dem Wellenende: Napf sitzt auf der Welle
+HUB_TOP4 = HUB_Z + NAPF_BORE + 1.6;   // Nabe oben geschlossen
 BOWL_I   = 56.6;              // Innenfläche Napfwand
 BOWL_O   = 57.8;              // Außenfläche Napfwand (Trog-Schürze innen: R_IN4 - 3,2 = 58,8)
 DRV_A    = [for (k = [0:4]) FRONT + k*5*SECT];   // Mitnehmer auf ganzen Fach-Teilungen
@@ -80,11 +81,9 @@ module napf() {
             for (a = DRV_A) tang_box(a, BOWL_I, DRV_W, Z_TOP - 1.6 - EPS, 1.2 + EPS, BOWL_O - BOWL_I);
         }
         // Bohrung für die Welle mit Nut
-        translate([0,0,HUB_Z - EPS]) cylinder(d = SH_D + 2*FIT, h = SH_TOP - DECK_T - GAP + 0.6);
-        translate([0,0,HUB_Z - EPS]) rotate(KEY_A) translate([0, -KEY_W/2 - FIT, 0]) cube([KEY_R + FIT, KEY_W + 2*FIT, SH_TOP - DECK_T - GAP + 0.6]);
+        translate([0,0,HUB_Z - EPS]) cylinder(d = SH_D + 2*FIT, h = NAPF_BORE);
+        translate([0,0,HUB_Z - EPS]) rotate(KEY_A) translate([0, -KEY_W/2 - FIT, 0]) cube([KEY_R + FIT, KEY_W + 2*FIT, NAPF_BORE]);
         translate([0,0,HUB_Z - EPS]) cylinder(d1 = SH_D + 2, d2 = SH_D + 2*FIT, h = 1);
-        // Rautenfenster in der Napfwand (spart Material, stützenfrei)
-        for (a = DRV_A, o = [20.7, 41.4]) rotate(a + o) translate([BOWL_I - 1, 0, (FLG_Z + Z_TOP - 1.6)/2]) rotate([0, 90, 0]) rotate(45) cube([14, 14, 4], center = true);
         // 29 Schlitze: in Ruhestellung steht ein Schlitz unter dem Sensor
         for (k = [0:N-1]) translate([0,0,FLG_Z - d - 5]) linear_extrude(d + 6)
             sector2d(SENS_R + 4, SENS_A + k*SECT - SECT/4, SENS_A + k*SECT + SECT/4, SENS_R - 4);
@@ -115,6 +114,9 @@ module box() translate([0,0,BOX_Z0]) {
         }
         // Fenster für die Rasthaken der Bedienplatte
         for (a = COV_HK) tang_box(a, BOX_R - BOX_W - 1, 9, CU - 6.3, 1.9, BOX_W + 2);
+        // Fenster im Boden, wo keine Module sitzen (Stege 4 mm)
+        for (w = [[-62, 62], [100, 168]]) translate([0,0,-1]) linear_extrude(BOX_W + 2) offset(r = 3) offset(delta = -5)
+            sector2d(BOX_R - BOX_W - 1, w[0], w[1], 12);
         // Sensorkopf durch den Boden
         rotate(SENS_A) translate([SENS_R - (TCRT_HD[0] + 0.6)/2, -(TCRT_HD[1] + 0.6)/2, -1]) cube([TCRT_HD[0] + 0.6, TCRT_HD[1] + 0.6, 5]);
     }
