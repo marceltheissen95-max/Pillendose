@@ -41,6 +41,16 @@ KONS_A  = [-60, -20, 30, 60, 120, 145, 190, 245];   // 222 -> 245: Taste liegt j
 SPR_C   = 56;              // Federachse (x, ungespiegelt): Feder Ø 6,5 bleibt ≥ 0,9 mm vom Rastkranz R 53,6
 SPR_X   = [54, 58];        // Federpfosten
 SPR_PIN = 11;              // Dorn am Pfosten (Spitze 1,4 mm vor dem Schieberzapfen bei vollem Hub)
+TONGUES = [18, 90, 170, 215];   // 10 -> 18°: bei R3 83,2 lag die Zunge auf dem Ende des Rastfeder-Kanals (6,2°) und war mit ihm verschmolzen
+
+// Boden wie M4, zusätzlich Bodenstück unter dem Federpfosten (sonst hängt er frei neben dem Schienenblock)
+module sockel_floor_2d() intersection() { circle(r = R3, $fn = 256); union() {
+    mirror([1,0,0]) plate_outline();
+    mirror([1,0,0]) translate([SPR_X[0] - 1, RAIL_Y[1] + 14]) square([SPR_X[1] - SPR_X[0] + 2, POST_Y[1] - RAIL_Y[1] - 14]);
+    difference() { circle(r = R3, $fn = 256); circle(r = R3 - FLOOR_RING4, $fn = 256); }
+    for (a = [45, 135, 225, 315]) rotate(a) translate([0, -4]) square([R3 - 2, 8]);   // Speichen
+    for (s = SCREWS) translate([-s[0], s[1]]) circle(d = 12);
+} }
 
 // Schaltwerk-Funktionsteile im Sockel (wie M4, Federpfosten mit Dorn, ohne Reed-Ablage)
 module sockel_mech_r() {
@@ -63,7 +73,7 @@ module sockel_mech_r() {
     rotate(DET_A) translate([0, 0, PL_TOP - EPS]) difference() {
         union() {
             for (sy = [-1, 1]) translate([DET_RP + 1.4, sy*(PL_W/2 + 1) - 1, 0]) cube([DSPR_L + 8 + 6 - 1.4 + 2, 2, CH_H]);
-            translate([DET_RV + 6 + DSPR_L, -PL_W/2 - 2, 0]) cube([3, PL_W + 4, CH_H]);
+            translate([DET_RV + 6 + DSPR_L, -PL_W/2 - 2, 0]) cube([R3 - (DET_RV + 6 + DSPR_L), PL_W + 4, CH_H]);   // Kanalende bis an den Rand (sonst geschlossener Hohlraum)
             translate([DET_RV + PL_L, -PL_W/2 - 2, CH_H - 1.6]) cube([DSPR_L - 8 + 6, PL_W + 4, 1.6]);
         }
         translate([PIN_R, 0, 0.2 + (DET_H - 0.4)/2]) rotate([90,0,0]) cylinder(d = 2.3, h = PL_W + 10, center = true, $fn = 20);

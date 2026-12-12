@@ -33,7 +33,11 @@ Abstand zum Napf braucht (R 61 statt 58).
 * Tastenfeder **hinter** dem Schieber: Pfosten im Sockel bei y = −14 … −10 (x 54 … 58) mit Dorn Ø 3,6 × 11,
   am Schieber hinten ein Zapfen Ø 3,6 × 2. Federachse x = 56: die Feder (Ø 6,5) bleibt ≥ 1 mm vom
   Rastkranz des Schaltrads. Gleiche Kugelschreiberfeder, 26 → 14,4 mm, bei vollem Hub 1,4 mm Luft
-  zwischen Dorn und Zapfen. Vor dem Schieber ist bis zur Wand kein Platz mehr.
+  zwischen Dorn und Zapfen. Vor dem Schieber ist bis zur Wand kein Platz mehr. Der Pfosten steht auf
+  einem eigenen Bodenstück, das an den Schienenblock anschließt.
+* Rastzunge 1 sitzt bei 18° statt 10°: bei Ø 166 lag sie sonst auf dem Ende des Rastfeder-Kanals.
+  Das Kanalende reicht jetzt bis an den Rand (kein geschlossener Hohlraum). Alle STL bestehen aus genau
+  einem Körper.
 * Stützen im Sockel nach innen versetzt (`SCREWS`), Konsole 222° → 245° (sonst an der Taste),
   Rastfeder-Kanal am Sockelrand abgeschnitten, keine Reed-Ablage.
 * Steuerbox bleibt 29,9 mm hoch und hängt bündig im Deckel (`BOX_Z0`). Der Napf wird dadurch 77 mm
