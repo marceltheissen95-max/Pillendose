@@ -33,6 +33,8 @@ BOX_SN   = [30, 150, 270];    // Rastnasen Box -> Deckel
 COV_T    = 1.6;               // Bedienplatte
 CU       = BH - COV_T;        // Unterseite Bedienplatte (lokal, z = 0 Boxboden unten)
 COV_HK   = [0, 120, 240];     // Rasthaken Bedienplatte -> Box
+HK_L     = 9;                 // Hakenlänge (Simulation 11.12.: 6 mm/0,7 mm Nase = 3,5 % Dehnung, jetzt ca. 1,1 %)
+HK_N     = 0.5;               // Nasenüberstand über die Boxwand
 /* [IR-Sensor] */
 SENS_A   = 180;               // Lage des Sensors (links)
 SENS_R   = 49;                // Radius der Sensormitte
@@ -113,7 +115,7 @@ module box() translate([0,0,BOX_Z0]) {
             translate([BOX_R - 3, -6, zw - 0.7]) cube([5, 12, 0.45]);
         }
         // Fenster für die Rasthaken der Bedienplatte
-        for (a = COV_HK) tang_box(a, BOX_R - BOX_W - 1, 9, CU - 6.3, 1.9, BOX_W + 2);
+        for (a = COV_HK) tang_box(a, BOX_R - BOX_W - 1, 9, CU - HK_L - 0.3, 1.9, BOX_W + 2);
         // Fenster im Boden, wo keine Module sitzen (Stege 4 mm)
         for (w = [[-62, 62], [100, 168]]) translate([0,0,-1]) linear_extrude(BOX_W + 2) offset(r = 3) offset(delta = -5)
             sector2d(BOX_R - BOX_W - 1, w[0], w[1], 12);
@@ -165,9 +167,9 @@ module boxcover() translate([0,0,BOX_Z0]) {
             translate([0,0,CU]) cylinder(r = BOX_R - BOX_W - 0.25, h = COV_T, $fn = 256);
             // Rasthaken
             for (a = COV_HK) rotate(a) {
-                translate([BOX_R - BOX_W - 0.25 - 1.2, -4, CU - 6 + EPS]) cube([1.2, 8, 6]);
-                translate([0, 0, CU - 6]) rotate([90,0,0]) linear_extrude(8, center = true)
-                    polygon([[BOX_R - BOX_W - 0.25 - EPS, 0], [BOX_R - BOX_W + 0.7, 1.0], [BOX_R - BOX_W + 0.7, 1.5], [BOX_R - BOX_W - 0.25 - EPS, 1.5]]);
+                translate([BOX_R - BOX_W - 0.25 - 1.2, -4, CU - HK_L + EPS]) cube([1.2, 8, HK_L]);
+                translate([0, 0, CU - HK_L]) rotate([90,0,0]) linear_extrude(8, center = true)
+                    polygon([[BOX_R - BOX_W - 0.25 - EPS, 0], [BOX_R - BOX_W + HK_N, 1.0], [BOX_R - BOX_W + HK_N, 1.5], [BOX_R - BOX_W - 0.25 - EPS, 1.5]]);
             }
             // Halteleisten für die TFT-Platine (links/rechts, Nase hält sie von unten)
             for (s = [-1, 1]) translate([TFT_C[0], TFT_C[1], 0]) mirror([s < 0 ? 1 : 0, 0, 0]) {

@@ -100,6 +100,9 @@ Taste drücken, bis es passt. Das Blindfach verschließt in dieser Startstellung
 ![Deckel](bilder/m8.png)
 
 1. Fach 1 bis 28 befüllen (Nummern auf dem Rand; Fach 1 kommt beim ersten Tastendruck vor das Fenster).
+   **Höchstens 1 große Kapsel (Größe 00, ca. 23 mm lang) je Fach**, längliche Kapseln möglichst längs zur Wand
+   (von der Mitte nach außen) einlegen. Zwei große Kapseln können sich quer zwischen den Trennrippen verkeilen.
+   Tabletten und kleine Kapseln: bis zu 8 Stück je Fach.
 2. Den klaren Deckel aufsetzen: Die Lasche kommt vorne links über die Öse am Trog (dadurch ist die Lage festgelegt).
 3. Rundum andrücken, bis die Schürze über die 4 Wulste klickt.
 
@@ -136,5 +139,6 @@ Zum Leeren nach oben abziehen.
 | Taste schaltet nur ein halbes Fach | Taste nicht ganz durchgedrückt; der Rastbolzen holt das Rad zurück. Ganz durchdrücken. |
 | Rad dreht zwei Fächer | Rastbolzenfeder fehlt oder ist zu weich. |
 | Tabletten bleiben liegen | Klebrige Kapseln rutschen schlecht über 45°. Fach sauber halten, einmal leicht klopfen. |
+| Große Kapsel klemmt im Fenster | Mehr als eine Kapsel Größe 00 im Fach. Deckel ab, Kapsel lösen, künftig nur eine große Kapsel je Fach. |
 | Deckel klickt schwer | Wulste am Trog leicht anschleifen. |
 | Trog sitzt nicht | Rutsche nicht in der Aussparung; Trog drehen, bis er einrastet. |

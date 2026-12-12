@@ -23,7 +23,7 @@ gegen die schon montierten Teile geprüft.
 
 Bewertung: Reihenfolge und Wege sind gut, nichts muss verkantet oder schräg eingefädelt werden. Einzige
 Schwachstelle sind die Rasthaken der Bedienplatte (6 mm kurz, 1,2 mm dick, quer zu den Druckschichten belastet):
-Bruchgefahr beim ersten Aufklicken. Abhilfe: Haken 9 mm lang und Nase 0,5 mm → ca. 1,1 %.
+Bruchgefahr beim ersten Aufklicken. Abhilfe (umgesetzt 12.12.): Haken 9 mm lang und Nase 0,5 mm → ca. 1,1 %. Nachsimuliert: Weg frei, keine Kollision.
 
 ## 2. Drücker (`schaltwerk_m4*.py`)
 
@@ -60,6 +60,8 @@ Kein Fach gibt vor seinem Druck etwas aus (Blindfach und Nachbarfächer bleiben 
 Schwachstelle: Die Kapsel Gr. 00 ist mit 23,3 mm länger als das Fach an der Wand breit ist (21,7 mm) und als das
 Fenster (18,4 mm). Liegen zwei große Kapseln im Fach, verkeilt sich die obere quer zwischen den Rippen und hält
 die untere im Fenster fest.
+
+Konsequenz (12.12., Marcels Wahl): Füllhinweis in Anleitung 1, höchstens 1 Kapsel Gr. 00 je Fach; Kegel bleibt 45°.
 
 Getestete Änderungen (2 Kapseln 00, 24 Fächer):
 
