@@ -45,9 +45,10 @@ def build(out, plates, colour, ftype_settings=None):
    </components>
   </object>''')
             items.append(f'  <item objectid="{obj_id}" p:UUID="{uuid.uuid4()}" transform="1 0 0 0 1 0 0 0 1 {ox+dx:.4f} {oy+dy:.4f} 0" printable="1"/>')
+            extra = '\n    <metadata key="sparse_infill_density" value="100%" />' if 'Deckel' in label else ''   # klarer Deckel: voll gefüllt
             ms_objs.append(f'''  <object id="{obj_id}">
     <metadata key="name" value="{label}" />
-    <metadata key="extruder" value="1" />
+    <metadata key="extruder" value="1" />{extra}
     <metadata face_count="{len(m.faces)}" />
     <part id="{mesh_id}" subtype="normal_part" uuid="{uuid.uuid4()}">
       <metadata key="name" value="{label}" />

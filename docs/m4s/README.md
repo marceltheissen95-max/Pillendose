@@ -3,7 +3,7 @@
 ![Vergleich M4 / M4s](vergleich.png)
 
 Marcels Wunsch: Durchmesser so klein wie möglich, dafür höher. Gleiches Fachvolumen wie M4 (17,8 cm³,
-28 Fächer + Blindfach), gleiche Mechanik, gleiche Steuerbox, gleiche Anleitungen (docs/m4).
+28 Fächer + Blindfach), gleiche Mechanik, gleiche Steuerbox. Eigene Anleitungen: `Anleitung-1-Mechanik` (mit Stückliste und Druckeinstellungen) und `Anleitung-2-Steuerbox` (je .md und .pdf).
 
 | | M4 | M4s |
 |---|---|---|
