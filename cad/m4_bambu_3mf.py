@@ -71,10 +71,11 @@ def build(out, plates, colour, ftype_settings=None):
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
         for k,v in files.items(): z.writestr(k,v)
     print(out, os.path.getsize(out))
-S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'stl-m4')+'/'
+VAR=os.environ.get('M4VAR','m4')   # m4 oder m4s (schmale Variante)
+S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'stl-'+VAR)+'/'
 O=sys.argv[2] if len(sys.argv)>2 else '/tmp/gen/out/'; os.makedirs(O,exist_ok=True)
 # Alles in einer Datei, Farben egal: 5 Platten, kleine Teile in den offenen Mitten der Ringteile
-build(O+'Pillendose_M4_alle_Teile.3mf',[
+build(O+('Pillendose_M4_alle_Teile.3mf' if VAR=='m4' else 'Pillendose_M4s_alle_Teile.3mf'),[
  ('1 Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
  ('2 Trog + Rastbolzen',[(S+'trog.stl','02_Trog',0,0,0),(S+'plunger.stl','06_Rastbolzen',0,0.45,0)]),
  ('3 Faecherring + Taste',[(S+'carousel.stl','03_Faecherring',0,0,0),(S+'slider.stl','07_Taste',0,0,0)]),

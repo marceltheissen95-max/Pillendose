@@ -1,0 +1,67 @@
+// =====================================================================
+//  Pillendose M4s  –  schmale, höhere Variante der M4 (Marcel, 12.12.2026)
+//
+//  Gleiches Fachvolumen (17,8 cm³), Durchmesser 166 statt 206 mm, dafür ca. 99 statt 69 mm hoch.
+//  Alles andere wie M4: Schaltwerk, Steuerbox, Bedienplatte, Blindkappe, Klickverbindungen.
+//
+//  Änderungen gegenüber M4:
+//   * Fächer: Außenwand R 80 (statt 100), Innenring R 61 (statt 62), Fachhöhe 74,5 (statt 45).
+//     Fachbreite außen 16,1 mm, innen 12 mm. Höchstens 1 Kapsel Gr. 00 je Fach (längs).
+//   * Tastenfeder sitzt HINTER dem Schieber (zwischen Schieber-Rückseite und einem Pfosten mit
+//     Führungsdorn im Sockel): vor dem Schieber ist bis zur Wand kein Platz mehr. Gleiche Feder,
+//     gleiche Einbaulänge (26 -> 14,4 mm bei vollem Hub).
+//   * Auswurffenster so breit wie das Fach (16,1 mm, M4: 0,6° Rand je Seite), sonst klemmen
+//     Kapsel + Dragee nebeneinander (MuJoCo-Simulation 12.12.).
+//   * Stützen im Sockel nach innen versetzt, Reed-Ablage entfällt (M4 zählt mit dem IR-Sensor).
+//   * Steuerbox bleibt 29,9 mm hoch und hängt bündig im Deckel; der Napf ist entsprechend höher,
+//     sein Schlitzkranz sitzt direkt unter dem Boxboden.
+//
+//  Export:  openscad -D 'M4PART="trog"' -o trog.stl pillendose-m4s.scad
+//  Teile und Ansichten wie pillendose-m4.scad.
+// =====================================================================
+include <pillendose-m4.scad>
+
+/* [M4s: schmal und hoch] (nach dem include, überschreibt die M4-Werte) */
+R3      = 83.2;            // Außenradius Sockel (Ø 166,4)
+R_W     = 80;              // Innenfläche der Außenwand
+R_TW    = R_W + 1.4;       // Außenfläche der Trogwand
+R_IN4   = 61;              // Innenring der Fächer (Napfwand 57,8 + Luft)
+POCKET4 = 74.5;            // Fachhöhe über der Kegelkante außen -> 17,8 cm³
+WIN_A   = SECT/2 - (RIB/2) / (PI*R_W/180);   // Fenster volle Fachbreite (16,1 mm): schmaleres verklemmt öfter (Simulation)
+SCREWS  = [[-58, 44], [66, -26], [22, -66]];   // Stützen (ungespiegelt), innerhalb R 81
+REED_C  = [0, -300];       // keine Reed-Ablage
+POST_Y  = [-14, -10];       // Federpfosten HINTER dem Schieber (Schieber-Rückseite y = -40)
+BOX_Z0  = Z_WALL + LID_T - 29.9;   // Box so hoch wie bei M4
+KONS_A  = [-60, -20, 30, 60, 120, 145, 190, 245];   // 222 -> 245: Taste liegt jetzt näher an der Wand
+SPR_X   = [53.5, 57.5];    // Federpfosten (innen frei vom Rastkranz R 53,6)
+WIN_X   = [51.5, 59.5];    // Federmitte 55,5 (Sitz in der Schieber-Rückseite)
+
+// Schaltwerk-Funktionsteile im Sockel (wie M4, Federpfosten mit Dorn, ohne Reed-Ablage)
+module sockel_mech_r() {
+    difference() {
+        union() {
+            translate([0,0,PL_TOP - EPS]) cylinder(d = 6, h = 5.2);                         // Lagerzapfen Schaltrad
+            for (s = SCREWS) translate(s) translate([0,0,PL_TOP - EPS]) cylinder(d = 8, h = -PL_TOP - 0.2 + EPS);  // Stützen
+            intersection() {
+                for (x = [[SL_X[0] - 2.0 - FIT, SL_X[0] - FIT], [SL_X[1] + FIT, SL_X[1] + 2.0 + FIT]])
+                    translate([x[0], RAIL_Y[0], PL_TOP - EPS]) cube([x[1] - x[0], RAIL_Y[1] - RAIL_Y[0], -PL_TOP - 1.5]);
+                translate([0,0,-50]) cylinder(r = R3 - WALL3 + EPS, h = 100, $fn = 256);
+            }
+            // Federpfosten hinter dem Schieber + Dorn in die Feder (Ø 3,6, 10 mm)
+            translate([SPR_X[0], POST_Y[0], PL_TOP - EPS]) cube([SPR_X[1] - SPR_X[0], POST_Y[1] - POST_Y[0], -PL_TOP - 1.5]);
+            translate([mid(WIN_X[0], WIN_X[1]), POST_Y[0] + EPS, mid(SL_Z[0], SL_Z[1])]) rotate([90,0,0]) cylinder(d = 3.6, h = 10, $fn = 24);
+        }
+    }
+    intersection() {   // Kanal am Sockelrand abschneiden
+    translate([0,0,-50]) cylinder(r = R3 - WALL3 + EPS, h = 100, $fn = 256);
+    rotate(DET_A) translate([0, 0, PL_TOP - EPS]) difference() {
+        union() {
+            for (sy = [-1, 1]) translate([DET_RP + 1.4, sy*(PL_W/2 + 1) - 1, 0]) cube([DSPR_L + 8 + 6 - 1.4 + 2, 2, CH_H]);
+            translate([DET_RV + 6 + DSPR_L, -PL_W/2 - 2, 0]) cube([3, PL_W + 4, CH_H]);
+            translate([DET_RV + PL_L, -PL_W/2 - 2, CH_H - 1.6]) cube([DSPR_L - 8 + 6, PL_W + 4, 1.6]);
+        }
+        translate([PIN_R, 0, 0.2 + (DET_H - 0.4)/2]) rotate([90,0,0]) cylinder(d = 2.3, h = PL_W + 10, center = true, $fn = 20);
+    }
+    }
+}
+assert(DET_RV + 6 + DSPR_L + 3 < R3 - WALL3, "Rastfeder-Kanal stößt an den Sockelrand");

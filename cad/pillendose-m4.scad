@@ -73,6 +73,7 @@ LOCK_W    = 22;      // Breite der Deckellasche
 LOCK_H    = 14;      // Länge der Deckellasche unter der Schürze
 /* [Steckverbindungen] */
 TONGUES = [10, 90, 170, 215];   // Rastzungen Sockel -> Trog (Winkel)
+KONS_A  = [-60, -20, 30, 60, 120, 145, 190, 222];   // Konsolen innen am Sockelrand (Trog-Auflage)
 RIM_H   = 6;                    // Sockelrand ragt über Z0 (Führung + Rastung)
 TRAY_R  = R3 + 4.4;             // Rückfläche Ausgabeschale
 DT      = [14, 20, 3.5];        // Schwalbenschwanz: Breite innen, außen, Tiefe
@@ -145,7 +146,7 @@ module sockel() {
             annulus(R3 - WALL3, R3, Z0 + RIM_H);
             translate([0,0,Z0]) mirror([1,0,0]) sockel_mech_r();
             // Auflage für die Trog-Deckplatte: Konsolen innen am Rand (45° darunter, stützenfrei)
-            for (a = [-60, -20, 30, 60, 120, 145, 190, 222]) rotate(a) hull() {
+            for (a = KONS_A) rotate(a) hull() {
                 translate([R3 - WALL3 - 3, -6, Z0 - 2]) cube([3 + EPS, 12, 2]);
                 translate([R3 - WALL3 - EPS, -6, Z0 - 5]) cube([EPS, 12, 1]);
             }

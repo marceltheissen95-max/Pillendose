@@ -6,6 +6,7 @@ MU=float(sys.argv[1]) if len(sys.argv)>1 else 0.35
 NPRESS=int(sys.argv[2]) if len(sys.argv)>2 else 4
 SEED=int(sys.argv[3]) if len(sys.argv)>3 else 1
 KIND=sys.argv[4] if len(sys.argv)>4 else 'mix'
+RW=float(os.environ.get('RW','100')); RIN=float(os.environ.get('RIN','62')); ZT=16+4.5+float(os.environ.get('POCKET','45'))+1
 H=pickle.load(open('/tmp/pill/'+os.environ.get('HULLS','hulls3n')+'.pkl','rb'))
 sc=0.001
 assets=[];geoms_static=[];geoms_car=[]
@@ -23,7 +24,7 @@ for k in range(1,NPRESS+1):
     a=FRONT+k*S
     kinds={'mix':['cap00','tab','tab','ball','ball'],'voll':['cap00']*6,'k2':['cap00']*2,'k3':['cap00']*3,'k4':['cap00']*4,'tab8':['tab']*8,'mix2':['cap00','cap00','tab','tab','ball','ball','tab']}[KIND]
     for j,kd in enumerate(kinds):
-        r=rng.uniform(78,92); aa=a+rng.uniform(-1.5,1.5); z=62.0
+        r=rng.uniform(RIN+(RW-RIN)*0.35,RW-5); aa=a+rng.uniform(-1.5,1.5); z=ZT-4.5
         w=2*math.pi*r*(S-1)/360-1       # lichte Fachbreite
         L={'cap00':23.3,'tab':9,'ball':7}[kd]
         # zufällige Lage, Kapsel so gekippt, dass sie von oben ins Fach passt
@@ -61,10 +62,10 @@ def run(t):
 def where(nm):
     p=d.body(nm).xpos/sc; r=math.hypot(p[0],p[1]); a=math.degrees(math.atan2(p[1],p[0]))
     if p[0]>0.5/sc: return 'Schale'
-    if r>103.5 and abs(a+90)<25 and p[2]<30: return 'Schale'
-    if r>100.5 and abs(a+90)<15: return 'Rutsche'
-    if 95<r<100.5 and abs(a+90)<8 and p[2]>14: return 'Fenster'
-    if 60<r<100.5 and p[2]>14: return 'Fach'
+    if r>RW+3.5 and abs(a+90)<25 and p[2]<30: return 'Schale'
+    if r>RW+0.5 and abs(a+90)<15: return 'Rutsche'
+    if RW-5<r<RW+0.5 and abs(a+90)<8 and p[2]>14: return 'Fenster'
+    if RIN-2<r<RW+0.5 and p[2]>14: return 'Fach'
     if p[2]<12: return 'Tisch'
     return f'weg({r:.0f},{a:.0f},{p[2]:.0f})'
 setrot(0)
