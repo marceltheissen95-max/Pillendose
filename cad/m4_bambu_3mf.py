@@ -46,6 +46,7 @@ def build(out, plates, colour, ftype_settings=None):
   </object>''')
             items.append(f'  <item objectid="{obj_id}" p:UUID="{uuid.uuid4()}" transform="1 0 0 0 1 0 0 0 1 {ox+dx:.4f} {oy+dy:.4f} 0" printable="1"/>')
             extra = '\n    <metadata key="sparse_infill_density" value="100%" />' if 'Deckel' in label or 'Ritzel' in label else ''   # klarer Deckel: voll gefüllt
+            if VAR=='e1' and any(k in label for k in ('Sockel','Trog','Faecherring','Napf','Turm','Schale')): extra+='\n    <metadata key="layer_height" value="0.28" />'   # große Teile gröber: -2 h
             ms_objs.append(f'''  <object id="{obj_id}">
     <metadata key="name" value="{label}" />
     <metadata key="extruder" value="1" />{extra}
@@ -75,14 +76,13 @@ def build(out, plates, colour, ftype_settings=None):
 VAR=os.environ.get('M4VAR','m4')   # m4, m4s (schmal) oder e1 (elektrisch)
 S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'stl-'+VAR)+'/'
 O=sys.argv[2] if len(sys.argv)>2 else '/tmp/gen/out/'; os.makedirs(O,exist_ok=True)
-# Alles in einer Datei, Farben egal: 5 Platten, kleine Teile in den offenen Mitten der Ringteile
+# Alles in einer Datei, Farben egal: 5 Platten (E1: 4), kleine Teile in den offenen Mitten der Ringteile
 if VAR=='e1':
  build(O+'Pillendose_E1_alle_Teile.3mf',[
- ('1 Sockel',[(S+'sockel.stl','01_Sockel',0,0,0)]),
+ ('1 Sockel + Ausgabeschale + Ritzel',[(S+'sockel.stl','01_Sockel',-40,36,0),(S+'tray.stl','10_Ausgabeschale',-80,-90,0),(S+'ritzel.stl','06_Ritzel',0,-90,0)]),
  ('2 Trog + Bedienplatte',[(S+'trog.stl','02_Trog',0,0,0),(S+'boxcover.stl','07_Bedienplatte',0,1,0)]),
- ('3 Faecherring + Turm + Ritzel',[(S+'carousel.stl','03_Faecherring',0,0,0),(S+'turm.stl','05_Turm',0,0,0),(S+'ritzel.stl','06_Ritzel',0,0,0)]),
- ('4 Deckel + Ausgabeschale (Deckel 0,20 mm)',[(S+'lid.stl','09_Deckel',0,0,0),(S+'tray.stl','10_Ausgabeschale',0,0,0)]),
- ('5 Napf + Steuerbox',[(S+'napf.stl','04_Napf',-60,60,0),(S+'box.stl','08_Steuerbox',60,-60,0)]),
+ ('3 Faecherring + Turm + Napf',[(S+'carousel.stl','03_Faecherring',-43,43,0),(S+'turm.stl','05_Turm',-43,43,0),(S+'napf.stl','04_Napf',64,-64,0)]),
+ ('4 Deckel + Steuerbox',[(S+'lid.stl','09_Deckel',-40,40,0),(S+'box.stl','08_Steuerbox',66,-66,0)]),
  ],'#808080')
 else:
  build(O+('Pillendose_M4_alle_Teile.3mf' if VAR=='m4' else 'Pillendose_M4s_alle_Teile.3mf'),[

@@ -12,7 +12,7 @@ void press(double in = 0.2) { uint64_t a = W.us + (uint64_t)(in*1e6); W.press.pu
 void click() { press(); uint64_t e = W.us + 600000; while (W.us < e) loop(); }
 void fresh(double bias, double bl, double off) {   // frisch gefüllt, Blindfach vorne, 1x täglich 08:00
   uint64_t t = 86400ull*1000000; W = World(); W.us = t; W.bias = bias; W.backlash = bl; W.ring = W.motor = off;
-  memset(EE, 0, 256); boot(); cfg.pocket = 0; cfg.lastSlot = minuteStamp(rtc.now()); saveCfg(); for (int i = 1; i <= 28; i++) W.full[i] = true; }
+  memset(EE, 0, 256); boot(); cfg.ready = 1; cfg.pocket = 0; cfg.lastSlot = minuteStamp(rtc.now()); saveCfg(); for (int i = 1; i <= 28; i++) W.full[i] = true; }
 double misalign() { return std::fabs(W.slot() - cfg.pocket)*12.41; }
 int main() {
   double worst = 0;
@@ -54,7 +54,7 @@ int main() {
   for (int day = 1; day <= 27; day++) { fresh(0, .05, 0); for (int i = 1; i <= day; i++) { idle(9*3600); W.tray.clear(); click(); idle(15*3600); } size_t t0 = W.tray.size(); CHECK(homeBack(), "Nullfahrt"); CHECK(W.tray.size() == t0, "Nullfahrt von Fach %d hat ein volles Fach geoeffnet", day); }
   // 10: Menü: Motor testen und Nachfüllen aus beliebiger Stellung (alles leer), Abbruch beim Nachfüllen
   for (double off : {0.0, 0.3, 3.4, 12.9, 28.6}) { fresh(0, .05, 0); for (int i = 1; i <= 28; i++) W.full[i] = false; W.ring = W.motor = off; cfg.pocket = POCKETS;
-    press(0.2); press(100.0); motorTest(); W.press.clear(); CHECK(screen.find("28 von 28") != std::string::npos, "Motortest ab %.1f: %s", off, screen.c_str());
+    press(0.2); press(4.0); press(100.0); motorTest(); W.press.clear(); CHECK(screen.find("28 von 28") != std::string::npos, "Motortest ab %.1f: %s", off, screen.c_str());
     press(0.2); press(40.0); press(45.0); refill(); W.press.clear(); double h = W.slot(); if (h > 15) h -= 29; CHECK(!fault && cfg.pocket == 0 && std::fabs(h) < 0.2, "Nachfuellen ab %.1f: Lage %.2f", off, h); }
   fresh(0, .05, 0); for (int i = 1; i <= 5; i++) { idle(9*3600); W.tray.clear(); click(); idle(15*3600); }
   press(0.2); { uint64_t a = W.us + 40000000; W.press.push_back({a, a + 1500000}); } refill(); W.press.clear(); W.us += 2000000; button();

@@ -11,16 +11,19 @@
 //   * USB-C-Kabel bleibt fest eingebaut: steckt von unten im RP2040-Zero, läuft durch den Turm und
 //     hinten aus dem Sockel (Zugentlastung mit 3 Zapfen).
 //   * Schlitzkranz: Der Schlitz des Blindfachs fehlt. Der lange Steg ist die Nullmarke.
-//   * Unverändert von der M4s: Trog, Fächerring, Deckel, Ausgabeschale (gleiche STL).
+//   * Unverändert von der M4s: Fächerring, Deckel, Ausgabeschale (gleiche STL). Trog mit höherem Fenster.
 //
 //  Teile (E1PART): "sockel", "turm", "napf", "ritzel", "box", "boxcover"  (neu)
-//                  "trog", "carousel", "lid", "tray"                       (wie M4s)
+//                  "trog" (Fenster 40 statt 24 mm hoch), "carousel", "lid", "tray"  (wie M4s)
 //  Ansichten:      "assembly", "exploded", "section", "drive"
 //  Export:  openscad -D 'E1PART="napf"' -o napf.stl pillendose-e1.scad
 // =====================================================================
 include <pillendose-m4s.scad>
 M4PART = "none";
 E1PART = "assembly";
+
+/* [Auswurffenster] */
+WIN_H   = 40;         // vorher 24: lange Kapseln verkeilten sich zwischen Innenring und Fenstersturz (cad/sim/e1_massentest.py)
 
 /* [Motor 28BYJ-48] */
 MOT_A   = 0;          // Lage des Motors (rechts)
@@ -52,6 +55,7 @@ NB     = M_TOP + 0.05;       // Unterkante Napf
 RG_H   = 9.5;                // Höhe Zahnkranz
 RG_T   = NB + RG_H;          // darüber glattes Führungsband
 BAND_H = 3.5;
+CONE_E = 0.95;               // Schale unter dem Schlitzkranz: 2 Druckbahnen (vorher 1,7: -25 min Druckzeit, trägt nur den Kranz)
 PIN_Z  = M_TOP + 1.8;        // Unterkante Ritzel (über dem Wellenbund des Motors)
 PIN_H  = 7;
 
@@ -114,7 +118,7 @@ module napf_e() {
             // Schlitzkranz wie M4s
             rotate_extrude($fn = 256) {
                 translate([FLG_R0, FLG_Z - 1.6]) square([BOWL_I - FLG_R0 + EPS, 1.6]);
-                polygon([[FLG_R0, FLG_Z - 1.6 + EPS], [BOWL_I + EPS, FLG_Z - 1.6 - d], [BOWL_I + EPS, FLG_Z - 1.6 - d + 1.7], [FLG_R0 + 1.7, FLG_Z - 1.6 + EPS]]);
+                polygon([[FLG_R0, FLG_Z - 1.6 + EPS], [BOWL_I + EPS, FLG_Z - 1.6 - d], [BOWL_I + EPS, FLG_Z - 1.6 - d + CONE_E], [FLG_R0 + CONE_E, FLG_Z - 1.6 + EPS]]);
             }
             for (a = DRV_A) tang_box(a, BOWL_I, DRV_W, Z_TOP - 1.6 - EPS, 1.2 + EPS, BOWL_O - BOWL_I);
         }
@@ -129,7 +133,7 @@ module napf_e() {
 // ---------------------------------------------------------------------
 //  SOCKEL mit Motorbett, Laufbahn, Führungsbögen, Treiberplatz, Kabelausgang
 // ---------------------------------------------------------------------
-GUIDE_A = [[30, 55], [128, 146], [160, 200], [214, 232], [305, 330]];   // frei von Ritzel (0°) und Kabel (78°)
+GUIDE_A = [[30, 55], [128, 146], [160, 200], [214, 232], [305, 330]];   // frei von Ritzel (0°) und Kabel (78°); schmalere Bögen drucken nicht schneller
 ULN     = [-29.5, 0, 33, 42];      // Platz für die ULN2003-Platine: Mitte x, y, Breite x, y (35x32 oder 41x22 mm)
 module sockel_e_floor2d() difference() {
     union() {
