@@ -88,14 +88,25 @@ if REN:
             rd.update_scene(d,camera=c); import PIL.Image as I; I.fromarray(rd.render()).save(f'/tmp/pill/f_{tag}_{cam}.png')
     snap('0')
 frames=[]
+MOTOR=int(os.environ.get('MOTOR','0')); JIG=int(os.environ.get('JIG','0')); JIGA=float(os.environ.get('JIGA','5'))
+def drehen(ziel,v=10.0):
+    global rot
+    n=max(1,int(abs(ziel-rot)/v/0.005)); d0=(ziel-rot)/n
+    for i in range(n): rot+=d0; setrot(rot); run(0.005)
 for press in range(1,NPRESS+1):
-    # Drücken: Rad folgt der Klinke bis 14,2°, Loslassen: Rastung zieht auf 12,41° zurück
-    for i in range(70): rot-= (S+1.79)/70; setrot(rot); run(0.005)
-    for i in range(10): rot+= 1.79/10; setrot(rot); run(0.005)
+    # M4: Drücken: Rad folgt der Klinke bis 14,2°, Loslassen: Rastung zieht auf 12,41° zurück
+    if MOTOR:   # E1: Schrittmotor, 10 Grad/s, ohne Überschwingen
+        drehen(-press*S)
+    else:
+        for i in range(70): rot-= (S+1.79)/70; setrot(rot); run(0.005)
+        for i in range(10): rot+= 1.79/10; setrot(rot); run(0.005)
     rot=-press*S; setrot(rot)
     if REN and press==1:
         for i,tq in enumerate([0.1,0.15,0.25,1.15]): run(tq); snap(f'1m{i}')
     else: run(1.5)
+    for _ in range(JIG if MOTOR else 0):   # E1: rütteln, nur rückwärts (dort ist nur das schon geleerte Fach)
+        drehen(-press*S+JIGA); drehen(-press*S)
+    if MOTOR and JIG: run(0.5)
     if REN: snap(str(press))
     st={}
     for nm,k,kd in pills: st[nm]=where(nm)
