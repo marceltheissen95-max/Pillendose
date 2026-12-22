@@ -15,6 +15,8 @@ Rastbolzen und beide Federn der M4s gibt es nicht mehr.
 | Strom | USB-C-Kabel hinten, 5-V-Netzteil mit mindestens 1 A |
 | Montage | gesteckt und geklickt, ohne Schrauben, Kleber und Löten |
 
+**Bitte noch nicht drucken:** Der Motor ist für volle Fächer zu schwach, siehe [Prüfung vom 22.12.](../e15/README.md).
+
 **Stand:** Konstruktion und Firmware sind am Rechner geprüft. Gedruckt und mit echter Hardware getestet ist noch nichts.
 
 ## So funktioniert es
@@ -249,9 +251,7 @@ Klebrige oder beschädigte Kapseln sind nicht simuliert.
 * **Teile:** Alle 10 STL sind wasserdicht und bestehen aus einem Körper. Keine Überschneidung in Einbaulage und in
   Zwischenstellung, alle Montagewege von oben sind frei bis auf die gewollten Rastungen (`cad/sim/e1_pruefung.py`).
 * **Verzahnung:** über eine ganze Teilung frei, ca. 0,6° Spiel am Fächerring.
-* **Kraft:** Der Motor liefert laut [Datenblatt](https://cdn.shopify.com/s/files/1/0015/7571/4865/files/datasheet_28BYJ-48.pdf)
-  mindestens 34 mN·m, am Fächerring also rund 185 mN·m. Geschätzter Bedarf bei vollem Ring: ca. 100 mN·m. Die Reibung
-  zeigt erst der Druck.
+* **Kraft: reicht nicht.** Nachgerechnet am 22.12.: Mit vollen Fächern ist der Motor zu schwach, siehe [Prüfung](../e15/README.md).
 * **Drehung und Einstellungen (Massentest):** Die echte Firmware lief am PC in 20.000 zufälligen Geräten mit
   unterschiedlichem Sensorabgleich, Spiel, Schrittverlust und vertauschter Motorrichtung (`firmware/test-e1/run.sh`). Jedes wurde
   über den Drehknopf eingestellt und gab alle 28 Fächer aus: 150.000 Einstellungen, 1,68 Mio. Fachwechsel, 560.000 Dosen, 177.000
