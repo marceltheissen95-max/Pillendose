@@ -4,7 +4,7 @@
   Hardware (alles gesteckt, kein Löten), Anschlussplan: docs/e2/Anschluss.md
     Raspberry Pi Pico MIT Stiftleisten
     OLED 0,96" SSD1306 I2C (siehe anzeige.h, dort austauschbar)
-    KY-040 Drehgeber, DS3231 mit Knopfzelle, TCRT5000 (DO), KY-006 Summer (passiv)
+    KY-040 Drehgeber, DS3231 mit Knopfzelle, TCRT5000 (DO), Summer-Modul mit 9012-Transistor oder KY-006
     28BYJ-48 (5 V) + ULN2003 an VBUS, Versorgung über USB, 5 V / mind. 1 A
 
   Mechanik: Ritzel 10 Zähne -> Treiberring 90 Zähne (9:1). Der Treiberring hat 23 Teilungen, 22 davon mit Schlitz.
@@ -37,7 +37,7 @@
 const uint8_t PIN_MOT[4] = {2, 3, 4, 5};                               // ULN2003 IN1..IN4
 const uint8_t PIN_ENC_A = 6, PIN_ENC_B = 7, PIN_ENC_SW = 8;            // KY-040 CLK, DT, SW
 const uint8_t PIN_ENC_VCC = 9;                                         // speist den KY-040 (unter 1 mA)
-const uint8_t PIN_BUZZER = 15;                                         // KY-006 S
+const uint8_t PIN_BUZZER = 15;                                         // Summer: Signal (S, OUT oder I/O)
 const uint8_t PIN_RTC_VCC = 17, PIN_RTC_SDA = 18, PIN_RTC_SCL = 19;    // DS3231 an I2C1, vom Pin 17 gespeist (wenige mA)
 const uint8_t PIN_SENSOR = 22;                                         // TCRT5000 DO (HIGH = Schlitz)
 
@@ -265,13 +265,15 @@ bool waitOrPress(uint16_t ms) {      // wartet, bricht aber ab, sobald der Knopf
   for (uint32_t t = millis(); millis() - t < ms; delay(5)) if (digitalRead(PIN_ENC_SW) == LOW) return true;
   return false;
 }
+// Pin in Ruhe hochohmig: so schweigen KY-006 und auch Module mit Transistor, die bei LOW tönen (Modul dann an 3,3 V, nie an 5 V)
+void buzzerOff() { noTone(PIN_BUZZER); pinMode(PIN_BUZZER, INPUT); }
 void remind() {                      // 3 Töne; ein Knopfdruck währenddessen geht nicht verloren
   for (uint8_t i = 0; i < 3; i++) {
-    tone(PIN_BUZZER, 2700); bool p = waitOrPress(150); noTone(PIN_BUZZER);
+    tone(PIN_BUZZER, 2700); bool p = waitOrPress(150); buzzerOff();
     if (p || waitOrPress(100)) return;
   }
 }
-void beep(uint16_t ms, uint16_t f = 2700) { tone(PIN_BUZZER, f); delay(ms); noTone(PIN_BUZZER); }
+void beep(uint16_t ms, uint16_t f = 2700) { tone(PIN_BUZZER, f); delay(ms); buzzerOff(); }
 
 int nextDoseIndex(const DateTime &now, uint16_t &inMin) {
   uint16_t m = now.hour() * 60 + now.minute(); int best = -1; uint16_t bestD = 0xFFFF;
@@ -511,7 +513,7 @@ void setup() {
   for (uint8_t i = 0; i < 4; i++) { pinMode(PIN_MOT[i], OUTPUT); digitalWrite(PIN_MOT[i], LOW); }
   pinMode(PIN_ENC_VCC, OUTPUT); digitalWrite(PIN_ENC_VCC, HIGH); pinMode(PIN_RTC_VCC, OUTPUT); digitalWrite(PIN_RTC_VCC, HIGH);
   pinMode(PIN_ENC_A, INPUT_PULLUP); pinMode(PIN_ENC_B, INPUT_PULLUP); pinMode(PIN_ENC_SW, INPUT_PULLUP);
-  pinMode(PIN_SENSOR, INPUT_PULLUP); pinMode(PIN_BUZZER, OUTPUT);
+  pinMode(PIN_SENSOR, INPUT_PULLUP); pinMode(PIN_BUZZER, INPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_A), encISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_B), encISR, CHANGE);
   EEPROM.begin(256); EEPROM.get(0, cfg);

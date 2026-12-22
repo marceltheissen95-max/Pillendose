@@ -24,19 +24,20 @@ Flache Module (45 mm Fachhöhe, `*-flach.stl`) reichen, wenn die Tagesdosis auf 
 Module abheben, jeden Ring auf R1, R2 oder R3 nach vorne stellen (rastet ein), Fächer nach Nummern füllen: Ring 1 mit 1 bis 21, Ring 2 mit 22 bis 42, Ring 3 mit 43 bis 63. Die Felder R und X bleiben leer. Bei zwei Einnahmen also 1 = Tag 1 morgens, 2 = Tag 1 abends, 3 = Tag 2 morgens. Die Module passen nur richtig herum aufeinander, die Reihenfolge der Module ist aber nur durch die Nummern (und gern durch die Farbe) gesichert.
 
 ## Elektronik (für 1 bis 3 Ringe gleich, ein Motor)
-| Teil | günstigster gefundener Preis | Händler |
-|---|---|---|
-| Raspberry Pi Pico mit Stiftleisten | 5,50 € | BerryBase |
-| 28BYJ-48 + ULN2003 | 2,20 € | BerryBase |
-| OLED 0,96" I²C | 6,01 € | Roboter-Bausatz |
-| DS3231 | 3,90 € (zurzeit nicht lieferbar), sonst 6,45 € | BerryBase / Roboter-Bausatz |
-| KY-040 Drehknopf | 2,23 € | Roboter-Bausatz |
-| TCRT5000 | 1,69 € | Roboter-Bausatz |
-| KY-006 Summer | 1,10 € (zurzeit nicht lieferbar) | BerryBase |
-| WAGO 221-413 (3,3 V für Display und Sensor) | Preis nicht nachgesehen | Baumarkt |
-| Steckkabel | 1,05 € (zurzeit nicht lieferbar) | Roboter-Bausatz |
+Preise, Links und Händlervergleich: [Stückliste und Einkaufsliste](https://claude.ai/artifact/4QZkqKjiUa8epUnvv9zTFo). Kurzfassung, Stand 22.12.2026, alles von Roboter-Bausatz.de:
 
-Summe 23,68 €, mit der lieferbaren Uhr 26,23 €. Ohne Versand, Knopfzelle und USB-Netzteil/-Kabel. Preise vom Dezember 2026.
+| Teil | Preis |
+|---|---|
+| Raspberry Pi Pico mit Stiftleisten | 7,45 € |
+| 28BYJ-48 + ULN2003 | 2,74 € |
+| OLED 0,96" I²C SSD1306 | 5,28 € |
+| DS3231 für Raspberry | 5,49 € |
+| KY-040 Drehknopf | 2,23 € |
+| TCRT5000 | 1,69 € |
+| Summer-Modul mit 9012-Transistor | 0,88 € |
+| Steckkabel 3 x 40, 20 cm | 3,95 € |
+
+Summe 29,71 €, mit Versand 34,16 €. Dazu eine WAGO 221-415 sowie Micro-USB-Kabel und USB-Netzteil (5 V, 1 A), falls nicht vorhanden.
 
 ## Geprüft (nur gerechnet)
 - **Fachgröße:** 23 Teilungen, R 51 bis 71,7 mm, 66 mm hoch; Simulation mit der angenommenen Tagesdosis (`e15_konzept.py`): Füllhöhe Median 52, 95 % 61 mm, höchstens 67 mm; mit einer Extratablette 95 % 65 mm, höchstens 69 mm. In seltenen Fällen muss man also kurz nachrütteln. 320 Ausgaben, 2 mit einer hängenden Tablette.

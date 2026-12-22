@@ -14,8 +14,9 @@ Nichts wird gelötet. Vor dem ersten Einschalten jede Verbindung mit dieser Tabe
 | | − | Pin 8 (GND) |
 | | + (5 V) | Pin 40 (VBUS) |
 | Drehknopf KY-040 | CLK, DT, SW, +, GND | Pin 9, 10, 11, 12, 13 (genau in dieser Reihenfolge nebeneinander) |
-| Summer KY-006 | S | Pin 20 (GP15) |
-| | − | Pin 18 (GND) |
+| Summer-Modul (Roboter-Bausatz RBS10143) | OUT bzw. I/O | Pin 20 (GP15) |
+| | GND | Pin 18 (GND) |
+| | VCC | 3,3-V-Klemme |
 | Uhr DS3231 | VCC | Pin 22 (GP17) |
 | | GND | Pin 23 |
 | | SDA | Pin 24 (GP18) |
@@ -23,9 +24,13 @@ Nichts wird gelötet. Vor dem ersten Einschalten jede Verbindung mit dieser Tabe
 | Sensor TCRT5000 | DO | Pin 29 (GP22) |
 | | GND | Pin 28 |
 | | VCC | 3,3-V-Klemme |
-| 3,3-V-Klemme (WAGO 221-413) | | Pin 36 (3V3 OUT) |
+| 3,3-V-Klemme (WAGO 221-415, 5-fach) | | Pin 36 (3V3 OUT) |
 
-Den Sensor nie an 5 V anschließen, sonst kann der Pico Schaden nehmen. Der Motor steckt mit seinem weißen Stecker im Treiber. In die Uhr gehört eine Knopfzelle CR2032.
+Sensor und Summer nie an 5 V anschließen: Beim Sensor kann der Pico Schaden nehmen, der Summer würde dauernd tönen. Der Motor steckt mit seinem weißen Stecker im Treiber. 
+
+Die kleine Uhr „DS3231 für Raspberry“ hat statt Stiften eine 5-polige Buchse. Dafür die Kabel Stecker-Buchse nehmen und nach dem Aufdruck auf der Platine anschließen (üblich: + ist VCC, D ist SDA, C ist SCL, − ist GND, NC bleibt frei). Die größere DS3231 hat Stifte und braucht eine Knopfzelle CR2032.
+
+Für die 3,3-V-Klemme bei vier Kabeln (Pico, Display, Sensor, Summer) je ein Ende abschneiden und etwa 11 mm abisolieren. Statt des Summer-Moduls geht auch ein KY-006 (S an Pin 20, − an Pin 18, kein VCC). Die Beschriftung des gelieferten Summers vor dem Anschließen prüfen.
 
 ## Programm aufspielen
 1. BOOTSEL-Taste am Pico halten und dabei das USB-Kabel anstecken. Am PC erscheint ein Laufwerk.
