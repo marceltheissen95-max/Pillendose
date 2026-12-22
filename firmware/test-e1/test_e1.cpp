@@ -38,7 +38,7 @@ int main() {
   fresh(0, .05, 0); W.jamAt = 0.4; idle(9*3600); CHECK(fault, "Klemmen nicht erkannt"); W.jamAt = 1e9; click(); idle(60); CHECK(!fault, "Neustart nach Klemmen"); if (cfg.offer) { click(); idle(30); } CHECK(W.tray == std::multiset<int>{1} && cfg.pocket == 1, "nach Klemmen: Fach %d Schale %zu", cfg.pocket, W.tray.size());
   // 6: Stromausfall an jeder Stelle der Ausgabe (Fach 1, 2, 28), danach Knopf drücken
   int n = 0;
-  for (int day : {1, 2, 5, 28}) for (long at = 5; at < 3200; at += 37) { fresh(0, .05, 0);
+  for (int day : {1, 2, 5, 28}) for (long at = 5; at < 7500; at += 83) { fresh(0, .05, 0);
     for (int i = 1; i < day; i++) { idle(9*3600); W.tray.clear(); click(); idle(15*3600); }
     W.cutAt = W.steps + at; bool cut = false;
     try { idle(8*3600 + 300); } catch (PowerCut&) { cut = true; }

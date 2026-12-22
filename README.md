@@ -1,5 +1,7 @@
 # Pillendose – automatischer Tablettenspender (Entwurf v0.6)
 
+> **Neu (12/2026): Pillendose E1** – vollelektrisch mit Motor, Basis M4s: [docs/e1](docs/e1/README.md)
+
 Einmal befüllen, bis zu **28 Einnahmen** Ruhe haben. Das Gerät gibt zu eingestellten Uhrzeiten
 ein Fach über einen Trichter in ein Schnapsglas aus und piept, bis die Einnahme per Knopfdruck bestätigt wird.
 Es weiß nicht, was in den Fächern liegt, und braucht **keine App, kein WLAN, kein Bluetooth**.

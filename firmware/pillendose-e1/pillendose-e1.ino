@@ -51,7 +51,7 @@ const uint8_t SECTORS = 29, POCKETS = SECTORS - 1;
 const float   SPS     = 4075.7729f * 6.0f / SECTORS;   // Halbschritte je Fach (Getriebe 63,68395:1) = 843,3
 const int8_t  VOR     = 1;                             // Drehsinn: bei falscher Richtung -1 (Menü "Motor testen")
 const uint16_t STEP_US = 1100, START_US = 2400;        // Halbschrittzeit im Lauf / beim Anfahren
-const uint8_t RUETTELN = 3;                            // Rüttelbewegungen nach der Ausgabe (nur rückwärts)
+const uint8_t RUETTELN = 5;                            // Rüttelbewegungen nach der Ausgabe (nur rückwärts)
 
 // ---------------- Einnahmen ----------------
 const uint8_t  MAX_TIMES = 4;
@@ -137,7 +137,7 @@ bool advanceOne(uint8_t why = 1) {
   return true;
 }
 void shake() {      // löst klebrige Tabletten: nur rückwärts, dort liegt nur das schon geleerte Fach
-  int32_t a = lroundf(0.4f * SPS);
+  int32_t a = lroundf(0.65f * SPS);      // 8 Grad
   for (uint8_t i = 0; i < RUETTELN; i++) { reversePause(); run(-a); reversePause(); run(a); }
 }
 // Rückwärts zur Nullmarke: Mitte des langen Stegs (1,5 Teilungen). Danach steht das Blindfach vor dem Fenster.

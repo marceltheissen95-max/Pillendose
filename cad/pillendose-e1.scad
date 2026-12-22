@@ -210,7 +210,6 @@ module motor_bed() rotate(MOT_A) translate([G_AX - MOT_OFF, 0, 0]) {
 //  TURM (Druck: aufrecht, Beine unten, ohne Stützen)
 // ---------------------------------------------------------------------
 module turm() {
-    c = TW_R*sin(LEG_A[0] - 0) - 0;    // nur Ansicht
     wq = TW_R*sin(52);  wl = TW_R*sin(18);
     difference() {
         union() {
