@@ -63,7 +63,7 @@ GH   = 8;                // Zahnkranzhöhe
 TR_T = BH - 1;           // Oberkante Treiberring
 GR   = 50.3;             // Führungsrohr innen (steht fest), 1,2 dick
 SL_Z = [TR_Z + GH + 1.5, TR_T - 2.2];     // Schlitze für den Sensor
-SENS_A = 0;              // Sensor rechts
+SENS_A = 90;             // Sensor hinten: In Startstellung steht der lange Steg (Mitnehmer) davor, das ist die Nullmarke der Firmware
 HO_A = SECT/2 - (RIB/2)/(PI*R_O/180);      // halbe Lochöffnung
 PAN_A = -38;             // Bedienfeld vorne rechts
 PAN_W = 57; PAN_X = 67.6; PAN_T = 1.6;
@@ -201,7 +201,7 @@ module sockel() {
         // Tabletten-Auslauf in der Wand
         intersection() { translate([0,0,chz(RO)]) ann(RO - WD - 0.5, RO + 1, 24); linear_extrude(100, convexity = 10) sec(RO + 5, FRONT - HO_A + 0.2, FRONT + HO_A - 0.2, 40); }
         // USB-C-Kabel hinten (Zugentlastung über Kabelbinder an der Konsole)
-        rotate(90) translate([RO - 4, -3, BT + 1]) cube([8, 6, 6]);
+        rotate(74) translate([RO - 4, -3, BT + 1]) cube([8, 6, 6]);
     }
 }
 // --- BEDIENFELD: ebene Platte vorne rechts, von oben in den Sockel geschoben. OLED 0,96" (27,3 x 27,8) und KY-040 (18,5 x 26) in Schienen.

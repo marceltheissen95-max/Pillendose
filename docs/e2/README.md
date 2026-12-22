@@ -1,6 +1,6 @@
 # Pillendose E2: modulares Gerät, Ø 15 cm
 
-Stand 22.12.2026. **Entwurf, noch nicht gedruckt, noch keine Firmware.** Modell: `cad/pillendose-e2.scad`, Teile: `cad/stl-e2/`.
+Stand 22.12.2026. **Entwurf, noch nicht gedruckt.** Programm ist geschrieben und am Computer getestet, siehe [Anschluss.md](Anschluss.md). Modell: `cad/pillendose-e2.scad`, Teile: `cad/stl-e2/`.
 
 ![Übersicht](uebersicht.png)
 
@@ -33,6 +33,7 @@ Module abheben, jeden Ring auf R1, R2 oder R3 nach vorne stellen (rastet ein), F
 | KY-040 Drehknopf | 2,23 € | Roboter-Bausatz |
 | TCRT5000 | 1,69 € | Roboter-Bausatz |
 | KY-006 Summer | 1,10 € (zurzeit nicht lieferbar) | BerryBase |
+| WAGO 221-413 (3,3 V für Display und Sensor) | Preis nicht nachgesehen | Baumarkt |
 | Steckkabel | 1,05 € (zurzeit nicht lieferbar) | Roboter-Bausatz |
 
 Summe 23,68 €, mit der lieferbaren Uhr 26,23 €. Ohne Versand, Knopfzelle und USB-Netzteil/-Kabel. Preise vom Dezember 2026.
@@ -44,6 +45,6 @@ Summe 23,68 €, mit der lieferbaren Uhr 26,23 €. Ohne Versand, Knopfzelle und
 - **Motorkraft:** `cad/sim/e2_moment.py`, Übersetzung 9:1, verfügbar ca. 222 mN·m. Bedarf (95 %) bei 1 Ring 108, 2 Ringen 155, 3 Ringen 169 (geteilte Dosis) bzw. 204 (ganze Tagesdosis je Fach, dann in 1 % der Fälle zu schwach). Reibwerte sind Annahmen.
 
 ## Offen
-- Firmware (Display, mehrere Ringe, Wiederanlauf nach Stromausfall). Ein Zurückdrehen zur Nullmarke ist mit gekoppelten Ringen nicht erlaubt, der Stand muss gespeichert werden.
+- Programm mit echter Elektronik erproben.
 - Rasterung der Module (OLED, KY-040, TCRT5000) mit echten Teilen nachmessen.
 - Probedruck: zuerst Ring und Schale flach, Mitnehmer (PETG) und Treiberring.
