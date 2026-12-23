@@ -1,6 +1,6 @@
 # Pillendose E2: modulares Gerät, Ø 15 cm
 
-Stand 22.12.2026. **Entwurf, noch nicht gedruckt.** Programm ist geschrieben und am Computer getestet, siehe [Anschluss.md](Anschluss.md). Modell: `cad/pillendose-e2.scad`, Teile: `cad/stl-e2/`.
+Stand 23.12.2026. **Entwurf, noch nicht gedruckt.** Drucken: [Druckanleitung.md](druck/Druckanleitung.md). Programm ist geschrieben und am Computer getestet, siehe [Anschluss.md](Anschluss.md). Modell: `cad/pillendose-e2.scad`, Teile: `cad/stl-e2/`.
 
 ![Übersicht](uebersicht.png)
 
@@ -9,11 +9,11 @@ Ein Grundgerät enthält Motor, Display und die ganze Elektronik. Darauf kommen 
 
 | Einnahmen am Tag | Ringe | Fächer | Höhe | Druckzeit | Material |
 |---|---|---|---|---|---|
-| 1 | 1 | 21 | 12,4 cm | ca. 11 h | ca. 360 g |
-| 2 | 2 | 42 | 19,4 cm | ca. 15,5 h | ca. 550 g |
-| 3 | 3 | 63 | 26,4 cm | ca. 20,5 h | ca. 740 g |
+| 1 | 1 | 21 | 12,4 cm | ca. 10 h 50 | ca. 335 g |
+| 2 | 2 | 42 | 19,4 cm | ca. 15 h 30 | ca. 510 g |
+| 3 | 3 | 63 | 26,4 cm | ca. 20 h 15 | ca. 690 g |
 
-Flache Module (45 mm Fachhöhe, `*-flach.stl`) reichen, wenn die Tagesdosis auf mehrere Einnahmen verteilt ist: 15,2 cm bei zwei, 20,0 cm bei drei Ringen. Druckzeiten mit PrusaSlicer und A1-Werten geschätzt (0,28 mm für große Teile).
+Flache Module (45 mm Fachhöhe, `*-flach.stl`) reichen, wenn die Tagesdosis auf mehrere Einnahmen verteilt ist: 15,2 cm bei zwei, 20,0 cm bei drei Ringen. Druckzeiten mit PrusaSlicer und A1-Werten geschätzt, Einstellungen je Teil in der Druckanleitung.
 
 ## So arbeiten die Ringe zusammen
 1. Der Motor dreht zuerst nur Ring 1. Die Tabletten fallen vorne durch ein Loch im Boden auf die Rutsche.
@@ -68,4 +68,4 @@ Die letzte Zeile umfasst 14 Füllungen (Tagesdosis mit einer oder zwei Alpha Men
 ## Offen
 - Programm mit echter Elektronik erproben.
 - Rasterung der Module (OLED, KY-040, TCRT5000) mit echten Teilen nachmessen.
-- Probedruck: zuerst Ring und Schale flach, Mitnehmer (PETG) und Treiberring.
+- Probedruck in der Reihenfolge der Druckanleitung.
