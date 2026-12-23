@@ -51,7 +51,8 @@ Das Display führt durch Uhr, Einnahmezeiten und Motortest. Beim Motortest fragt
 - War der Strom zur Einnahmezeit weg, fragt das Gerät bis 60 Minuten danach nach. Später zeigt es nur „Verpasst!“ und gibt nichts nachträglich aus.
 - Fällt der Strom während der Fahrt aus oder klemmt etwas, meldet es „Störung!“ und bringt das angefangene Fach nach einem Knopfdruck zu Ende. Nach mehreren vergeblichen Versuchen führt es zum Neufüllen.
 - Ist die Zeit der Uhr verloren (Batterie leer), gibt es nichts aus, bis sie gestellt ist.
-- Eine Ausgabe mit Rütteln dauert etwa 30 Sekunden.
+- Eine Ausgabe dauert mit Rucken und Rütteln knapp 2 Minuten aus Ring 1 und etwa 3 Minuten aus Ring 3 (berechnet). Die Zahl steht im Programm unter `RUCKE`.
+- Vor dem Bestätigen die Zahl der Tabletten prüfen. Fehlt eine, leicht an das Gerät klopfen und in die Rutsche schauen.
 - Das Gerät merkt nicht, ob ein Fach leer war oder ob wirklich alle Ringe aufgesetzt sind.
 
 ## Anderes Display

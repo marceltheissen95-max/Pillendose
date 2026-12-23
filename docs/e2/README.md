@@ -40,10 +40,30 @@ Preise, Links und Händlervergleich: [Stückliste und Einkaufsliste](https://cla
 Summe 29,71 €, mit Versand 34,16 €. Dazu eine WAGO 221-415 sowie Micro-USB-Kabel und USB-Netzteil (5 V, 1 A), falls nicht vorhanden.
 
 ## Geprüft (nur gerechnet)
-- **Fachgröße:** 23 Teilungen, R 51 bis 71,7 mm, 66 mm hoch; Simulation mit der angenommenen Tagesdosis (`e15_konzept.py`): Füllhöhe Median 52, 95 % 61 mm, höchstens 67 mm; mit einer Extratablette 95 % 65 mm, höchstens 69 mm. In seltenen Fällen muss man also kurz nachrütteln. 320 Ausgaben, 2 mit einer hängenden Tablette.
+- **Fachgröße:** 23 Teilungen, R 51 bis 71,7 mm, 66 mm hoch; Simulation mit der angenommenen Tagesdosis (`e15_konzept.py`): Füllhöhe Median 52, 95 % 61 mm, höchstens 67 mm; mit einer Extratablette 95 % 65 mm, höchstens 69 mm. In seltenen Fällen muss man also kurz nachrütteln. (Die dort genannten 2 Hänger in 320 Ausgaben galten nur für Fach und Loch, nicht für die Rutsche.)
 - **Kopplung:** greift zwischen Schritt 20,5 und 20,95, danach formschlüssig.
 - **Kollision:** `cad/sim/e2_kollision.py`, in Startstellung keine außer den gewollten (Schleifen des Mitnehmers, Stifte, Abflachung der Motorwelle).
 - **Motorkraft:** `cad/sim/e2_moment.py`, Übersetzung 9:1, verfügbar ca. 222 mN·m. Bedarf (95 %) bei 1 Ring 108, 2 Ringen 155, 3 Ringen 169 (geteilte Dosis) bzw. 204 (ganze Tagesdosis je Fach, dann in 1 % der Fälle zu schwach). Reibwerte sind Annahmen.
+
+- **Ausgabe ohne Hänger:** siehe nächster Abschnitt.
+
+## Ausgabe ohne Hänger (23.12.2026)
+![Auslauf vorher und jetzt](auslauf.png)
+
+`cad/sim/e2_massentest.py` rechnet den ganzen Weg: Fach, Loch, leere Fächer der unteren Ringe, Rutsche, Auslauf, Schale. Reibwert zufällig 0,2 bis 0,5.
+
+| Stand | Ausgaben | mit Hänger |
+|---|---|---|
+| Alte Rutsche, ganze Tagesdosis | 79 | 42 |
+| Alte Rutsche, halbe Tagesdosis | 80 | 33 |
+| Neue Rutsche, 4 Rucke je Durchgang | 493 | 2 |
+| **Neue Rutsche, 20 Rucke je Durchgang** | **1.826** | **0** |
+
+Die letzte Zeile umfasst 14 Füllungen (Tagesdosis mit einer oder zwei Alpha Men, mit Extratablette, geteilte Dosis, kleine und große Tabletten, Kapseln bis 28 mm, gemischte Füllungen), davon 80 Ausgaben aus Ring 2 und 160 aus Ring 3. In einem Fall lag eine Tablette auf dem Haufen im offenen Auslauf und rutschte nach, sobald die Schale geleert war.
+
+**Geändert:** `sockel` und `auffang` (Rutsche 44 statt 17 mm breit, tiefer, Auslauf nach oben offen, vorne eine Zunge weniger) und das Programm. Alle anderen Druckteile sind gleich geblieben.
+
+**Was das nicht beweist:** 0 von 1.826 heißt statistisch, dass die Rate in der Simulation mit 95 % Sicherheit unter etwa 1 zu 600 liegt, nicht dass sie null ist. Reibung, Maße der Präparate und die Schnelligkeit des Motors bei den Rucken sind Annahmen. Klebrige oder verformte Kapseln sind nicht enthalten. In 3 der 1.826 Fälle war beim Rütteln kurz mehr Kraft nötig, als der Motor hat, dort könnte er Schritte verlieren. Deshalb vor dem Einsatz mit echten Tabletten testen und **bei jeder Einnahme die Zahl der Tabletten prüfen**: Eine hängende Tablette könnte sonst mit einer späteren Dosis herausfallen.
 
 ## Offen
 - Programm mit echter Elektronik erproben.
