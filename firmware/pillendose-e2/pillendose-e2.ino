@@ -45,8 +45,11 @@ const uint8_t PIN_SENSOR = 22;                                         // TCRT50
 const uint8_t SECTORS = 23, PER_RING = SECTORS - 2, MAX_RINGS = 3;
 const float   SPS     = 4075.7729f * 9.0f / SECTORS;   // Halbschritte je Teilung = 1594,9
 const uint16_t STEP_US = 3000, START_US = 4500;        // Halbschrittzeit im Lauf / beim Anfahren (3 ms = 29 mN·m am Motor)
-const uint8_t RUETTELN = 3;                            // Rüttelbewegungen nach der Ausgabe
+const uint8_t RUETTELN = 4;                            // Rüttelbewegungen nach der Ausgabe
 const float   LUFT     = 0.055f;                       // Spiel je Mitnehmer in Teilungen (nur rückwärts wirksam)
+const uint8_t RUCKE    = 20;                           // kurze schnelle Rucke vor jedem Rütteln, lösen im Fach verkeilte Tabletten (4 reichten in der Simulation nicht)
+const uint16_t RUCK_US = 2000;                         // Halbschrittzeit dabei
+const float   RUCKWEG  = 0.05f;                        // Weg eines Rucks am Ring in Teilungen (1 mm), dazu kommt das Spiel
 const uint8_t WENIG    = 3;                            // ab so wenigen vollen Fächern wird der Vorrat hervorgehoben
 
 // ---------------- Einnahmen ----------------
@@ -175,16 +178,22 @@ bool advanceOne(float q = 0) {
   }
   return true;
 }
+// Kurze Rucke von der Mitte nach hinten und wieder vor. Der Ring wird dabei plötzlich mitgenommen und gestoppt.
+void jerk() {
+  int32_t w = part(RUCKWEG + LUFT * ringOf(cfg.pocket));
+  for (uint8_t i = 0; i < 2 * RUCKE; i++) { delay(30); stepDelay = RUCK_US; run(i % 2 ? w : -w); }
+  reversePause();
+}
 // Löst hängende Tabletten: zurück (dort liegt nur das schon geleerte Fach) und ein kleines Stück über die Mitte hinaus.
 // Beim ersten Rückweg muss der Anfang des Zielschlitzes nach etwa 0,3 Teilungen kommen. Kommt er viel früher, war der Ring
 // kurz vor dem Ziel stehen geblieben: false.
 bool shake() {
-  int32_t a = part(0.55f + LUFT * (ringOf(cfg.pocket) - 1)), o = part(0.05f), k = 0;
-  run(o); reversePause();
+  int32_t a = part(0.60f + LUFT), o = part(0.05f), k = 0;
+  jerk(); jerk(); run(o); reversePause();
   Edge e(true);
   while (k < part(0.2f)) { step1(-1); k++; if (e.changed() && cfg.pocket % SECTORS) return false; }
   run(k - a - o); reversePause(); run(a + o);
-  for (uint8_t i = 1; i < RUETTELN; i++) { reversePause(); run(-a - o); reversePause(); run(a + o); }
+  for (uint8_t i = 1; i < RUETTELN; i++) { reversePause(); run(-o); jerk(); run(-a); reversePause(); run(a + o); }
   reversePause(); run(-o);                                       // endet auf der Mitte
   return true;
 }

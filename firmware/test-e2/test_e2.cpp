@@ -66,7 +66,7 @@ void device(long no) {
     DateTime now = rtc.now(); uint32_t mn = minuteStamp(now); int md = now.hour()*60 + now.minute();
     bool due = mn != lastMin && mn != bootMin && std::find(tv.begin(), tv.end(), md) != tv.end(); lastMin = mn;
     bool free0 = !cfg.unconfirmed && !cfg.offer && !fault && cfg.pocket < N; int p0 = cfg.pocket;
-    if (mode == 1 && due && free0 && rnd() < 0.5) W.cutAt = W.steps + ri(1, 8500);
+    if (mode == 1 && due && free0 && rnd() < 0.5) W.cutAt = W.steps + ri(1, rnd() < 0.5 ? 8500 : 80000);
     if (due && free0 && p0 + 1 == bad) { if (mode == 2) W.jamAt = W.motor + uni(0, 1.05); else W.stuck = ri(0, 1); broken = true; cnt[mode == 2 ? "Klemmer" : "Sensorfehler"]++; }
     auto cut = [&]() { cnt["Stromausfaelle"]++; W.ev.clear(); W.pin[8] = 1; confirmAt = 0; W.us += (uint64_t)((rnd() < 0.6 ? uni(1, 3000) : uni(3000, 200000))*1e6);
       size_t v = W.tray.size(); long st = W.steps; boot(); bool f = fault; if (f) for (int i = 0; i < 5; i++) loop(); if (f && (W.steps != st || W.tray.size() != v)) fail("faehrt nach Stromausfall von allein"); bootMin = lastMin = minuteStamp(rtc.now()); };
@@ -81,9 +81,9 @@ void device(long no) {
     if (confirmAt && W.us >= confirmAt) {
       confirmAt = 0; if (!cfg.unconfirmed && !cfg.offer && !fault) continue;
       if (fault && broken && rnd() < 0.6) { W.jamAt = 1e9; W.stuck = -1; broken = false; }         // Benutzer behebt die Ursache (nicht immer beim ersten Mal)
-      if (fault && giveUp()) { cnt["Aufgegeben und neu gefuellt"]++; W.jamAt = 1e9; W.stuck = -1; broken = false; bad = 0; u_begin(); u_press(); u_press(); first = true; if (!fill()) return; next = 1; W.tray.clear(); continue; }
+      if (fault && giveUp()) { cnt["Aufgegeben und neu gefuellt"]++; W.jamAt = 1e9; W.stuck = -1; broken = false; bad = 0; u_begin(); u_press(); u_press(); first = true; if (!fill()) return; next = 1; continue; }
       bool u = cfg.unconfirmed, f = fault; if (u && !f) { W.tray.clear(); next++; cnt["Dosen"]++; }
-      if (mode == 1 && !(u && !f) && rnd() < 0.5) W.cutAt = W.steps + ri(1, 8500);                  // Stromausfall auch beim Weiterfahren
+      if (mode == 1 && !(u && !f) && rnd() < 0.5) W.cutAt = W.steps + ri(1, rnd() < 0.5 ? 8500 : 80000);                  // Stromausfall auch beim Weiterfahren
       u_begin(); u_press(); try { runUser(); } catch (PowerCut&) { W.hangUs = ~0ull; cut(); if (!check()) return; continue; }
       W.cutAt = -1; if (!check()) return;
       if (f && !broken && fault && cfg.tries == 0) fail("Stoerung nicht behebbar"); if (f && !fault) cnt["Stoerung behoben"]++;

@@ -132,7 +132,7 @@ translate([0,0,RT - 0.6]) linear_extrude(1, convexity = 10) for (k = [0:N-1]) ro
     translate([0,0,RT]) rotate(CL_R) clip_channel(TR_I, R_I - W_I - TR_I + 0.3);
 }
 // --- Zungen oben, Schlitze unten ---
-module zungen(z) for (a = ZU) rotate(a[0]) intersection() { translate([0,0,z - 3]) ann(RO - WD, RO, J + 3); translate([RO - 5, 0, 0]) rotate([90,0,90]) linear_extrude(10, convexity = 10) polygon([[-a[1]/2, z - 3], [a[1]/2, z - 3], [a[1]/2, z + J - 1.2], [a[1]/2 - 1.2, z + J], [-a[1]/2 + 1.2, z + J], [-a[1]/2, z + J - 1.2]]); }
+module zungen(z, zu = ZU) for (a = zu) rotate(a[0]) intersection() { translate([0,0,z - 3]) ann(RO - WD, RO, J + 3); translate([RO - 5, 0, 0]) rotate([90,0,90]) linear_extrude(10, convexity = 10) polygon([[-a[1]/2, z - 3], [a[1]/2, z - 3], [a[1]/2, z + J - 1.2], [a[1]/2 - 1.2, z + J], [-a[1]/2 + 1.2, z + J], [-a[1]/2, z + J - 1.2]]); }
 module schlitze() for (a = ZU) rotate(a[0]) translate([RO - WD - 0.8, -a[1]/2 - ZU_C, -1]) cube([5, a[1] + 2*ZU_C, J + 1.3]);
 // --- SCHALE: Boden mit Loch vorne, Wand, Zungen ---
 module schale() {
@@ -163,8 +163,15 @@ module treiber() {
     }
 }
 // --- SOCKEL ---
-module chute_zone(r) sec(r, FRONT - HO_A - 1.6, FRONT + HO_A + 1.6, 40);
-function chz(r) = 15 + (RO - r);          // Rutsche 45°
+// Rutsche: ebene Fläche (40°) bis auf den Boden der Auffangschale, viel breiter und tiefer als das Loch. Mit der ersten, lochbreiten Rutsche
+// (45°, 24 mm hoher Auslauf) verkeilten sich in der Simulation große Kapseln in mehr als der Hälfte der Ausgaben (sim/e2_massentest.py)
+CH_W = 22;                               // halbe Breite innen
+CH_Z = 8; CH_S = 0.84;                   // Höhe am Gehäuserand, Gefälle
+CH_E = RO + (CH_Z - BT)/CH_S;            // vorderes Ende (Höhe BT, 0,4 über dem Boden der Schale)
+CH_T = 1.2;                              // Wangen
+CH_H = 2.3;                              // Haken links und rechts, halten die Schale
+module ch_plan(c = 0) { w = CH_W + CH_T + c; polygon([[-w, -40], [w, -40], [w, -RO - 2.0 + c], [w + CH_H, -RO - 4.3 + c], [w + CH_H, -CH_E - c], [-w - CH_H, -CH_E - c], [-w - CH_H, -RO - 4.3 + c], [-w, -RO - 2.0 + c]]); }
+module ch_unter() rotate([90, 0, -90]) linear_extrude(80, center = true, convexity = 10) polygon([[40, 0], [CH_E, 0], [CH_E, BT], [40, CH_Z + (RO - 40)*CH_S]]);      // alles unter der Rutschfläche
 module motorbett() rotate(MOT_A) translate([AX - 8, 0, 0]) {
     translate([0,0,BT - EPS]) linear_extrude(9, convexity = 10) difference() { circle(d = 31.4, $fn = 80); circle(d = 28.5, $fn = 80); translate([-25, -10]) square([25, 20]); }
     for (s = [-1, 1]) scale([1, s, 1]) {
@@ -174,32 +181,32 @@ module motorbett() rotate(MOT_A) translate([AX - 8, 0, 0]) {
         translate([-3.5, 0, 0]) rotate([90,0,90]) linear_extrude(7, convexity = 10) polygon([[23.1, MOT_Z + 0.15], [21.3, MOT_Z + 0.15], [20.4, MOT_Z + 0.45], [20.4, MOT_Z + 0.8], [21.8, MOT_Z + 2.4], [23.1, MOT_Z + 2.4]]);
     }
 }
-TRK = [[20, 60], [150, 215], [245, 295], [318, 345]];      // Laufbahn/Führung: Bögen, frei von Motor/Ritzel und Kabelwegen
+TRK = [[20, 60], [150, 215], [242, 298], [318, 345]];  // [2] = Rückwand der Rutsche
+     // Laufbahn/Führung: Bögen, frei von Motor/Ritzel und Kabelwegen
 module sockel() {
     difference() {
         union() {
             linear_extrude(BT, convexity = 10) difference() { circle(r = RO, $fn = 200); for (a = [20, 200, 250]) rotate(a) translate([18, 0]) circle(d = 20, $fn = 40); }
-            difference() { union() { ann(RO - WD, RO, BH); zungen(BH); } rotate(PAN_A) translate([60, -PAN_W/2 - 1, BT]) cube([30, PAN_W + 2, 100]); }
+            difference() { union() { ann(RO - WD, RO, BH); zungen(BH, [ZU[0], ZU[1], ZU[2]]); }      // vorne keine Zunge: dort ist der Auslauf bis oben offen
+                 rotate(PAN_A) translate([60, -PAN_W/2 - 1, BT]) cube([30, PAN_W + 2, 100]); }
             // Führungsnuten für das Bedienfeld (von oben einschieben)
             intersection() { translate([0,0,BT - EPS]) cylinder(r = RO, h = BH - BT, $fn = 200); rotate(PAN_A) for (s = [-1, 1]) scale([1, s, 1]) difference() { translate([PAN_X - 2, PAN_W/2 - 2, 0]) cube([8, 5, BH]); translate([PAN_X - 0.2, 0, BT]) cube([PAN_T + 0.4, PAN_W/2 + 0.2, BH]); } }
             // Auflage für Modul 1 (Konsolen, 45°)
             for (a = [15, 60, 110, 150, 190, 235]) rotate(a) hull() { translate([RO - WD - 2.6, -5, BH - 1.2]) cube([2.7, 10, 1.2]); translate([RO - WD, -5, BH - 4]) cube([0.1, 10, 1]); }
             // Laufbahn und Führung des Treiberrings
             for (g = TRK) { translate([0,0,BT - EPS]) linear_extrude(TR_Z - BT, convexity = 10) sec(GR + 1.2, g[0], g[1], TR_I - 0.2);
-                            translate([0,0,BT - EPS]) linear_extrude(BH - 8 - BT, convexity = 10) sec(GR + 1.2, g[0], g[1], GR); }
+                            translate([0,0,BT - EPS]) linear_extrude((g == TRK[2] ? BH - 0.4 : BH - 8) - BT, convexity = 10) sec(GR + (g == TRK[2] ? 0.9 : 1.2), g[0], g[1], GR); }
             motorbett();
-            // Rutsche: Rückwand = Führung, Boden 45°, Seitenwangen
-            intersection() { rp([[GR, BT - EPS], [RO, BT - EPS], [RO, chz(RO)], [GR, chz(GR)]]); linear_extrude(100, convexity = 10) chute_zone(RO); }
-            intersection() { ann(GR, RO, BH - 0.4); linear_extrude(100, convexity = 10) difference() { chute_zone(RO + 1); sec(RO + 2, FRONT - HO_A - 0.4, FRONT + HO_A + 0.4, 39); } }
-            // Schwalbenschwanz für die Auffangschale
-            rotate(FRONT) translate([RO - 0.5, 0, 0]) linear_extrude(10, convexity = 10) polygon([[0, -7], [0.6, -7], [4, -10], [4, 10], [0.6, 7], [0, 7]]);
+            // Rutsche und Wangen
+            difference() { intersection() { ch_unter(); linear_extrude(60) ch_plan(); } translate([0,0,-1]) cylinder(r = GR, h = 60, $fn = 200); }
+            for (s = [-1, 1]) intersection() { ann(GR, RO, BH - 0.4); translate([s*(CH_W + CH_T/2) - CH_T/2, -RO, 0]) cube([CH_T, 40, BH]); }
             // Sensorhalter außen am Treiberring (TCRT5000 waagerecht, Kopf zeigt nach innen)
             rotate(SENS_A) difference() { translate([52.0, -9, BT - EPS]) cube([5.5, 18, TR_T - BT - 1]); translate([51, -5.4, SL_Z[0] - 1.5]) cube([8, 10.8, 40]); }
             // Rahmen: ULN2003 (35 x 32) rechts in der Mitte, DS3231 + RP2040 hinten rechts
             translate([14, -14, BT - EPS]) rotate(0) linear_extrude(3, convexity = 10) difference() { square([35.2, 38.2], center = true); square([32.8, 35.8], center = true); square([50, 20], center = true); }
         }
-        // Tabletten-Auslauf in der Wand
-        intersection() { translate([0,0,chz(RO)]) ann(RO - WD - 0.5, RO + 1, 24); linear_extrude(100, convexity = 10) sec(RO + 5, FRONT - HO_A + 0.2, FRONT + HO_A - 0.2, 40); }
+        // Auslauf: Wand vorne zwischen den Wangen ganz offen
+        difference() { translate([-CH_W, -RO - 1, BT + 0.1]) cube([2*CH_W, 12, BH]); ch_unter(); translate([0,0,-1]) cylinder(r = RO - WD - 0.5, h = 60, $fn = 200); }
         // USB-C-Kabel hinten (Zugentlastung über Kabelbinder an der Konsole)
         rotate(74) translate([RO - 4, -3, BT + 1]) cube([8, 6, 6]);
     }
@@ -221,11 +228,12 @@ module platte() rotate(PAN_A) translate([PAN_X, 0, 0]) {
     schiene(OL_Y, 27.3, 1.7, 1.3, 11, 24);
     schiene(KY_Y, 18.7, 6.9, 1.8, 7, 20);
 }
-module auffang() rotate(FRONT) translate([RO + 0.4, 0, 0]) difference() {
-    union() { translate([0, -30, 0]) cube([46, 60, 17]); }
-    difference() { translate([5.4, -28.6, 1.6]) cube([39.2, 57.2, 30]); translate([5, 0, 0]) rotate([90, 0, 0]) linear_extrude(80, center = true, convexity = 10) polygon([[0, 0], [10, 0], [0, 12]]); }
-    translate([-1, -40, 14]) cube([10, 80, 10]);
-    translate([-0.9, 0, -1]) linear_extrude(12, convexity = 10) polygon([[-1, -7.7], [0.6, -7.7], [4.4, -10.9], [4.4, 10.9], [0.6, 7.7], [-1, 7.7]]);
+module auffang() rotate(FRONT + 90) difference() {      // hinten U-förmig um das Ende der Rutsche, wird von oben aufgesteckt
+    translate([-30, -RO - 46.4, 0]) cube([60, 53, 17]);
+    translate([-28.6, -RO - 45, 1.6]) cube([57.2, 45 - (CH_E - RO), 30]);               // hinten zur Rutsche offen
+    translate([-40, -RO - 8.8, 14]) cube([80, 40, 10]);
+    translate([0,0,-1]) linear_extrude(30, convexity = 10) ch_plan(0.4);
+    translate([0,0,-1]) cylinder(r = RO + 0.4, h = 30, $fn = 200);
 }
 // --- Platzhalter ---
 module motor() rotate(MOT_A) translate([AX - 8, 0, BT]) { color("silver") cylinder(d = 28, h = 19, $fn = 80);
